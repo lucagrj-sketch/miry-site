@@ -44,6 +44,10 @@ p{margin:0}
 :focus-visible{outline:3px solid var(--urucum);outline-offset:3px}
 .eyebrow{font:800 15px/1 var(--cond);letter-spacing:.1em;text-transform:uppercase;color:var(--urucum)}
 
+#rsvg{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:1;display:none;overflow:visible}
+.rflow{fill:none;stroke:rgba(235,240,235,.32);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:16 64;animation:rflow 3.2s linear infinite}
+.rflow.r2{stroke:rgba(255,252,240,.5);stroke-width:1;stroke-dasharray:4 76;animation-duration:2.4s}
+@keyframes rflow{to{stroke-dashoffset:-80}}
 #river{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:1}
 
 .btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;border:2px solid var(--mata);background:var(--mata);color:var(--cream);font:700 16px/1 var(--sans);text-decoration:none;cursor:pointer;transition:transform .25s cubic-bezier(.3,1.6,.5,1),background .2s,color .2s}
@@ -81,11 +85,11 @@ p{margin:0}
 .hero .lead{max-width:40ch;margin-top:18px;animation:up .8s .5s both}
 .hero .acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px;animation:up .8s .65s both}
 .hstage{position:relative;height:min(70svh,640px);animation:up 1s .2s both}
-.hp{position:absolute;left:50%;bottom:9%;width:min(52%,330px);margin-left:calc(min(52%,330px) / -2);transition:transform .95s cubic-bezier(.3,1.25,.4,1),opacity .7s,filter .7s;transform-origin:50% 100%;cursor:pointer}
+.hp{position:absolute;left:50%;bottom:9%;width:min(52%,330px);margin-left:calc(min(52%,330px) / -2);transition:transform .95s cubic-bezier(.3,1.25,.4,1),opacity .7s;transform-origin:50% 100%;cursor:pointer;-webkit-backface-visibility:hidden;backface-visibility:hidden;will-change:transform,opacity}
 .hp img{width:100%;height:auto;filter:drop-shadow(0 30px 30px #3a2a1a40)}
 .hp[data-pos="0"]{transform:translateX(0) scale(1);z-index:3}
-.hp[data-pos="-1"]{transform:translateX(-78%) translateY(-6%) scale(.58);opacity:.85;z-index:2;filter:saturate(.85)}
-.hp[data-pos="1"]{transform:translateX(78%) translateY(-6%) scale(.58);opacity:.85;z-index:2;filter:saturate(.85)}
+.hp[data-pos="-1"]{transform:translateX(-78%) translateY(-6%) scale(.58);opacity:.9;z-index:2}
+.hp[data-pos="1"]{transform:translateX(78%) translateY(-6%) scale(.58);opacity:.9;z-index:2}
 .hp[data-pos="-2"]{transform:translateX(-120%) translateY(-14%) scale(.36);opacity:.45;z-index:1}
 .hp[data-pos="2"]{transform:translateX(120%) translateY(-14%) scale(.36);opacity:.45;z-index:1}
 .hp[data-pos="far"]{transform:translateY(-10%) scale(.2);opacity:0;pointer-events:none}
@@ -234,13 +238,14 @@ p{margin:0}
 
 /* celular: o rio corre pela margem esquerda e o conteúdo abre espaço para ele */
 @media(max-width:899px){
-  .wrap,.lojas{width:auto;margin-left:42px;margin-right:42px}
+  .wrap,.lojas{width:auto;margin-left:44px;margin-right:44px}
+  .hp img{filter:none}
   .hero .wrap{margin:0 20px}
   .nav .wrap{margin:0 16px}
   .ch,.jhead,.sab .wrap,.traco .wrap,.menu .wrap,.lojas{padding-left:0}
   .jhead{text-align:left}
-  .giant{width:auto;margin:0 42px}
-  .strip{padding:0 42px 20px;gap:12px;scroll-padding:0 42px}
+  .giant{width:auto;margin:0 44px}
+  .strip{padding:0 44px 20px;gap:12px;scroll-padding:0 44px}
   .strip figure{height:auto;width:min(74vw,320px);aspect-ratio:4/5}
   .strip figure img{width:100%;height:100%;object-fit:cover}
   .hero{min-height:auto;padding:80px 0 40px}
@@ -284,6 +289,7 @@ p{margin:0}
 .hstage:not(.ready) .hp,.hstage:not(.ready) .hp img{transition:none!important}
 .hstage:not(.ready) .jig{animation:none!important}
 @media(prefers-reduced-motion:reduce){
+  .rflow{animation:none}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .mani{height:auto}.mstick{position:relative;height:auto;padding:100px 0}
   .mani .big span{color:var(--cream)}
@@ -622,6 +628,42 @@ const cv=$('#river'),ctx=cv.getContext('2d');
 let W=0,VH=0,DPR=1,P=null,flora=[],docH=0,DARK=null;
 const rnd=s=>{const v=Math.sin(s*12.9898)*43758.5453;return v-Math.floor(v)};
 const DEEP=['#0f2f1c','#123620','#163d24','#1a4529'],MID=['#1f5230','#255d35','#2c6a3b','#347640'],LIT=['#3f8445','#4b924c','#5aa154','#6aae5c'];
+/* no celular o rio é um desenho fixo na página (SVG), que rola junto com o conteúdo:
+   nada é redesenhado durante a rolagem, então ele não treme nem muda quando a barra do navegador some */
+let RS=null,MP=null;
+const svgNS='http://www.w3.org/2000/svg';
+const buildSvgRiver=(X,Y,Wd,NX,NY,N,flo)=>{
+  if(!RS){RS=document.createElementNS(svgNS,'svg');RS.id='rsvg';RS.setAttribute('aria-hidden','true');document.body.appendChild(RS)}
+  const H=Math.ceil(root.scrollHeight);RS.setAttribute('viewBox','0 0 '+W+' '+H);RS.style.height=H+'px';RS.style.display='block';
+  const f=v=>v.toFixed(1);
+  const band=(k,add)=>{const L=[],R=[];for(let i=0;i<N;i+=2){const h=Wd[i]/2*k+add*Math.min(1,Wd[i]/12);L.push(f(X[i]+NX[i]*h)+','+f(Y[i]+NY[i]*h));R.push(f(X[i]-NX[i]*h)+','+f(Y[i]-NY[i]*h))}return L.concat(R.reverse()).join(' ')};
+  const line=k=>{let d='';for(let i=0;i<N;i+=2){const h=Wd[i]/2*k;d+=(i?'L':'M')+f(X[i]+NX[i]*h)+' '+f(Y[i]+NY[i]*h)}return d};
+  let s='';
+  // mata da margem por baixo
+  for(const p of flo){if(p.t==='blob'){s+=`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(p.r)}" fill="${p.c}"/><circle cx="${f(p.x-p.r*.3)}" cy="${f(p.y-p.r*.35)}" r="${f(p.r*.55)}" fill="${p.c2}"/>`}}
+  s+=`<polygon points="${band(1,5)}" fill="#4a3a26"/><polygon points="${band(1,0)}" fill="#6e5636"/><polygon points="${band(.7,0)}" fill="#957650"/><polygon points="${band(.3,0)}" fill="rgba(214,214,200,.22)"/>`;
+  s+=`<path class="rflow" d="${line(-.15)}"/><path class="rflow r2" d="${line(.3)}"/>`;
+  for(const p of flo){if(p.t==='edge')s+=`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(p.r)}" fill="${p.c}"/>`}
+  // canoa de frente rio abaixo, com quem rema e cesto de frutas
+  s+=`<g id="mcanoe"><g class="cb">
+    <ellipse cx="2" cy="3" rx="31" ry="8" fill="rgba(0,0,0,.22)"/>
+    <path d="M-31 0C-20-10 18-10 32 0C18 10-20 10-31 0Z" fill="#5a3418"/>
+    <path d="M-25 0C-16-6.5 14-6.5 26 0C14 6.5-16 6.5-25 0Z" fill="#9a6a38"/>
+    <circle cx="16" cy="0" r="4.6" fill="#c99a55"/><circle cx="14.5" cy="-1.5" r="1.7" fill="#4E2276"/><circle cx="17.5" cy="-1" r="1.7" fill="#F3C640"/><circle cx="16" cy="1.8" r="1.7" fill="#D72A5B"/>
+    <g><line x1="-4" y1="0" x2="8" y2="15" stroke="#3b2312" stroke-width="1.8"/><ellipse cx="8" cy="17" rx="4.5" ry="2.4" fill="#7a4a22"/>
+      <animateTransform attributeName="transform" type="rotate" values="35 -4 0;-40 -4 0;35 -4 0" dur="1.4s" repeatCount="indefinite"/></g>
+    <ellipse cx="-4" cy="0" rx="4.5" ry="6.8" fill="#F2862E"/><circle cx="-2.5" cy="0" r="3.6" fill="#2a1a12"/>
+  </g></g>`;
+  RS.innerHTML=s;MP={X,Y,NX,NY,N,g:RS.querySelector('#mcanoe')};lastCi=-1;moveCanoe();
+};
+// a canoa fica sempre sobre a linha do meio do rio; só a posição ao longo do rio acompanha a rolagem
+let lastCi=-1;
+const moveCanoe=()=>{if(!MP)return;const target=scrollY+innerHeight*.6;let lo=0,hi=MP.N-1;
+  while(lo<hi){const m=(lo+hi)>>1;if(MP.Y[m]<target)lo=m+1;else hi=m}
+  const i=clamp(lo,2,MP.N-3);if(i===lastCi)return;lastCi=i;
+  const ang=Math.atan2(MP.Y[i+2]-MP.Y[i-2],MP.X[i+2]-MP.X[i-2])*180/Math.PI;
+  MP.g.setAttribute('transform',`translate(${MP.X[i].toFixed(1)} ${MP.Y[i].toFixed(1)}) rotate(${ang.toFixed(1)}) scale(.62)`)};
+const dropSvgRiver=()=>{if(RS)RS.style.display='none';MP=null};
 const build=()=>{
   W=innerWidth;VH=innerHeight;DPR=Math.min(devicePixelRatio||1,2);
   cv.width=W*DPR;cv.height=VH*DPR;cv.style.height=VH+'px';docH=root.scrollHeight;
@@ -636,7 +678,7 @@ const build=()=>{
     // a travessia de um lado para o outro acontece sempre no trecho escuro, longe do texto
     const inT=prevDark===false&&dk?220:70;
     if(mob){ // no celular: o rio corre rente a uma margem e atravessa a tela no vão entre seções, onde não tem texto
-      const sx=(si%2)?W-9:9,RW=42;
+      const sx=(si%2)?W-18:18,RW=24;
       if(!pts.length){pts.push([sx,top+10,2]);pts.push([sx,top+130,RW])}
       else{pts.push([W/2,top,RW*1.15]);gaps.push(top);pts.push([sx,top+75,RW])}
       const n=Math.max(1,Math.round((bot-160-top)/380));
@@ -695,8 +737,9 @@ const build=()=>{
       else if(r2<.13){const[x,y]=px(bank+22*sc);flora.push({t:'buriti',i,x,y,s:sc*(1+r3*.4),sd,ph:r1*6})}
       else if(r2<.165){const[x,y]=px(bank+30*sc);flora.push({t:'tree',i,x,y,s:sc*(1+r3*.6),sd,ph:r1*6,cipo:r4<.5})}
     }}
-  if(mob){const lim=44;flora=flora.filter(p=>{const r=p.r||(p.t==='tree'?30*p.s:20*p.s);return p.x+r<lim||p.x-r>W-lim||gaps.some(g=>Math.abs(p.y-g)<55)})}
+  if(mob){const lim=40;flora=flora.filter(p=>{const r=p.r||(p.t==='tree'?30*p.s:20*p.s);return p.x+r<lim||p.x-r>W-lim||gaps.some(g=>Math.abs(p.y-g)<55)})}
   const ord={far:0,blob:1,tree:2,buriti:3,acai:4,edge:5};flora.sort((a,b)=>ord[a.t]-ord[b.t]);
+  if(mob){buildSvgRiver(X,Y,Wd,NX,NY,N,flora);P=null;flora=[];cv.style.display='none'}else{dropSvgRiver();cv.style.display=''}
 };
 let TW=null;
 const edge=(i0,i1,k,add)=>{const L=[],R=[];for(let i=i0;i<=i1;i++){const w=TW[i-i0];const h=w/2*k+add*Math.min(1,w/12);L.push(P.X[i]+P.NX[i]*h,P.Y[i]+P.NY[i]*h);R.push(P.X[i]-P.NX[i]*h,P.Y[i]-P.NY[i]*h)}return[L,R]};
@@ -747,7 +790,7 @@ const canoe=(i,oy,t)=>{
   ctx.fillStyle='#2a1a12';ctx.beginPath();ctx.arc(-2.5,0,3.6,0,Math.PI*2);ctx.fill();
   ctx.restore()};
 const draw=t=>{
-  if(!P)return;
+  if(!P){moveCanoe();return}
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,VH);
   const oy=scrollY,mobv=W<900,head=RM?docH:oy+VH*(mobv?1.15:.8);
   let i0=0;while(i0<P.N-1&&P.Y[i0]<oy-260)i0++;
