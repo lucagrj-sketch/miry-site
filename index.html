@@ -628,7 +628,7 @@ const build=()=>{
     }
     prevDark=dk;prevBot=bot;
   });
-  DARK=darkRanges;
+  DARK=darkRanges;if(pts.length<2){P=null;flora=[];return}
   const X=[],Y=[],Wd=[];
   for(let i=0;i<pts.length-1;i++){
     const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
