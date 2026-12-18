@@ -100,7 +100,7 @@ p{margin:0}
 
 /* manifesto */
 .mani{position:relative;height:220vh;background:var(--mata);color:var(--cream)}
-.mstick{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center}
+.mstick{position:sticky;top:0;z-index:2;height:100vh;display:flex;flex-direction:column;justify-content:center}
 .mani .big{font-family:var(--disp);font-variation-settings:"SOFT" 100,"WONK" 1;font-weight:700;font-size:clamp(28px,3.9vw,54px);line-height:1.14;max-width:22ch}
 .mani .big span{color:#5E7F67;transition:color .35s}
 .mani .big span.on{color:var(--cream)}
@@ -558,9 +558,9 @@ const build=()=>{
       const outward=Math.sign((X[i]+NX[i]*sd*10)-X[i])===Math.sign(X[i]<W/2?-1:1);
       const far=dk||outward||mob?1:0;
       // copa de fundo (enche o verde liso)
-      if(far&&!mob){for(let q=0;q<2;q++){const o=bank+40+rnd(k*5.3+q+sd)*(dk?190:120);const[x,y]=px(o);flora.push({t:'far',i,x,y,r:(16+rnd(k+q*7+sd)*26)*sc,c:DEEP[Math.floor(rnd(k*2+q)*4)]})}}
+      if(far&&!mob){for(let q=0;q<2;q++){const o=bank+40+rnd(k*5.3+q+sd)*(dk?190:120);const[x,y]=px(o);const rr=(16+rnd(k+q*7+sd)*26)*sc;if(isDark(y-rr)&&isDark(y+rr))flora.push({t:'far',i,x,y,r:rr,c:DEEP[Math.floor(rnd(k*2+q)*4)]})}}
       // copa média
-      {const o=bank+12+r1*34*sc;const[x,y]=px(o);flora.push({t:'blob',i,x,y,r:(12+r2*14)*sc,c:MID[Math.floor(r3*4)],c2:LIT[Math.floor(r1*4)]})}
+      {const o=bank+12+r1*34*sc;const[x,y]=px(o);const rb=(12+r2*14)*sc;if(dk&&!(isDark(y-rb)&&isDark(y+rb))){}else flora.push({t:'blob',i,x,y,r:(12+r2*14)*sc,c:MID[Math.floor(r3*4)],c2:LIT[Math.floor(r1*4)]})}
       // beira: arbustos e raízes por cima da água
       {const o=bank-4+r4*8;const[x,y]=px(o);flora.push({t:'edge',i,x,y,r:(6+r3*7)*sc,c:LIT[Math.floor(r2*4)]})}
       if(r2<.09){const[x,y]=px(bank+16*sc);flora.push({t:'acai',i,x,y,s:sc*(1+r3*.5),sd,ph:r1*6,fr:r4<.6})}
