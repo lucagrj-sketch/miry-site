@@ -249,7 +249,8 @@ p{margin:0}
   .hero h1{font-size:clamp(32px,8.6vw,40px)}
   .hero .lead{font-size:16px}
   .hero .acts .btn{flex:1 1 auto;justify-content:center}
-  .chips button{width:36px;height:36px}
+  .chips{gap:6px}
+  .chips button{width:34px;height:34px}
   h2{font-size:clamp(34px,9vw,52px)}
   .sab,.traco,.rua,.menu{padding:100px 0}
   .jorn{padding:100px 0 70px}
@@ -711,7 +712,7 @@ const drawTree=(p,y,t,g)=>{const s=p.s*g,h=34*s;ctx.save();ctx.translate(p.x,y);
   ctx.restore()};
 const canoe=(i,oy,t)=>{
   const mobc=W<900;let x=P.X[i]+Math.sin(t*.0011)*P.W[i]*(mobc?0:.12);if(mobc)x=clamp(x,16,W-16);
-  const y=P.Y[i]-oy,ang=Math.atan2(-P.NX[i],P.NY[i])+Math.sin(t*.0014)*.05,s=mobc?.5:clamp(P.W[i]/130,.6,1.25);
+  const y=P.Y[i]-oy,ang=Math.atan2(-P.NX[i],P.NY[i])+Math.sin(t*.0014)*.05,s=mobc?.6:clamp(P.W[i]/130,.6,1.25);
   ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.scale(s,s); // a proa (x+) aponta rio abaixo
   // rastro na água
   ctx.strokeStyle='rgba(255,250,235,.45)';ctx.lineWidth=1.6;ctx.lineCap='round';
