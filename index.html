@@ -115,7 +115,7 @@ p{margin:0}
 .card{position:relative;border-radius:24px;background:var(--bg);padding:22px 20px 22px;display:flex;flex-direction:column;overflow:hidden;transition:transform .35s cubic-bezier(.3,1.4,.5,1),box-shadow .35s}
 .card:hover{transform:translateY(-4px);box-shadow:0 24px 50px #2a1a1222}
 .card .pic{height:230px;display:grid;place-items:end center;margin-bottom:14px}
-.card .pic img{height:100%;width:auto;filter:drop-shadow(0 18px 18px #2a1a1230);transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.card .pic img{height:230px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 18px 18px #2a1a1230);transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
 .card:hover .pic img{transform:translateY(-6px) scale(1.04)}
 .card h3{font:800 30px/1 var(--cond);text-transform:uppercase;color:var(--lid);letter-spacing:.01em}
 .card p{margin-top:8px;font-size:15px;line-height:1.45;color:#3d2c22;flex:1}
@@ -508,23 +508,28 @@ const build=()=>{
   const side=s=>mob?14:(s==='l'?Math.max(30,m*.5):W-Math.max(30,m*.5));
   const narrow=mob?16:Math.max(30,Math.min(m*.55,120));
   const pts=[],sy=scrollY,darkRanges=[];
+  let prevDark=null,prevBot=0;
   $$('[data-river]').forEach(sec=>{
     const r=sec.getBoundingClientRect(),top=r.top+sy,bot=top+r.height,s=sec.dataset.river;
-    if(sec.hasAttribute('data-dark'))darkRanges.push([top,bot]);
+    const dk=sec.hasAttribute('data-dark');if(dk)darkRanges.push([top,bot]);
+    // a travessia de um lado para o outro acontece sempre no trecho escuro, longe do texto
+    const inT=prevDark===false&&dk?220:70;
     if(s==='c'){
       const jh=sec.querySelector('.jhead');const jt=(jh?jh.getBoundingClientRect().bottom+sy:top+300)+40;
       const wide=mob?Math.max(60,W*.16):Math.max(150,W*.13);
       // desce pela margem direita até depois do título e só então vem para o meio, numa curva larga
-      pts.push([side('r'),top+70,narrow]);pts.push([side('r'),jt,narrow*1.1]);
+      pts.push([side('r'),top+inT,narrow]);pts.push([side('r'),Math.max(jt,top+inT+60),narrow*1.1]);
       const y0=jt+260,n=Math.max(3,Math.round((bot-120-y0)/(VH*.6)));
       for(let k=0;k<=n;k++){const yy=y0+(bot-120-y0)*k/n;const xx=mob?(k%2?W*.12:28):W/2+Math.sin(k*1.4)*W*.01;pts.push([xx,yy,k===n?narrow*1.2:wide])}
     }else if(s==='end'){
-      pts.push([side('l'),top+70,narrow]);pts.push([W*.42,top+r.height*.5,narrow*1.4]);pts.push([W/2,bot-150,mob?W*.5:W*.3]);
+      pts.push([side('l'),top+inT,narrow]);pts.push([W*.42,top+r.height*.5,narrow*1.4]);pts.push([W/2,bot-150,mob?W*.5:W*.3]);
     }else{
       const x0=side(s);
       if(!pts.length){pts.push([W*.62,top+20,2]);pts.push([W*.7,top+110,narrow*.6])}
-      pts.push([x0,top+(pts.length>2?70:Math.min(220,r.height*.2)),narrow]);pts.push([x0,bot-70,narrow]);
+      if(pts.length>2&&prevDark&&!dk){const lp=pts[pts.length-1];if(Math.abs(lp[0]-x0)>40){lp[1]=Math.min(lp[1],prevBot-360);pts.push([x0,prevBot-150,narrow])}}
+      pts.push([x0,top+(pts.length>2?inT:Math.min(220,r.height*.2)),narrow]);pts.push([x0,bot-70,narrow]);
     }
+    prevDark=dk;prevBot=bot;
   });
   DARK=darkRanges;
   const X=[],Y=[],Wd=[];
@@ -544,7 +549,7 @@ const build=()=>{
   // a mata: camadas de copa, palmeiras de açaí, buritis, árvores altas e cipós
   flora=[];let acc=0,k=0;
   for(let i=1;i<N;i++){acc+=S[i]-S[i-1];if(acc<(mob?18:11))continue;acc=0;k++;
-    const dk=isDark(Y[i]);const sc=clamp(Wd[i]/100,.5,1.1)*(mob?.65:1);
+    const dk=isDark(Y[i]);if(!dk&&X[i]>m+40&&X[i]<W-m-40)continue;const sc=clamp(Wd[i]/100,.5,1.1)*(mob?.65:1);
     for(const sd of[-1,1]){
       const r1=rnd(k*3.1+sd),r2=rnd(k*7.7+sd*2),r3=rnd(k*1.3+sd*5),r4=rnd(k*9.9+sd*3);
       const bank=Wd[i]/2+6;
