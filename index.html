@@ -189,7 +189,7 @@ p{margin:0}
 .rua .ctrl{display:flex;gap:10px}
 .rua .ctrl button{width:52px;height:52px;border-radius:50%;border:2px solid var(--cream);background:none;color:var(--cream);font:700 22px/1 var(--sans);cursor:pointer;transition:transform .25s cubic-bezier(.3,1.6,.5,1),background .2s}
 .rua .ctrl button:hover{background:var(--cream);color:var(--mata);transform:scale(1.06)}
-.strip{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:48px;padding:0 max(20px,calc((100vw - 1240px)/2)) 24px;scrollbar-width:none;cursor:grab;position:relative;z-index:0}
+.strip{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:48px;padding:0 max(20px,calc((100vw - 1240px)/2)) 24px;scrollbar-width:none;cursor:grab;position:relative;z-index:2}
 .strip::-webkit-scrollbar{display:none}
 .strip.drag{cursor:grabbing;scroll-snap-type:none}
 .strip figure{flex:none;margin:0;height:min(64vh,560px);scroll-snap-align:start;border-radius:22px;overflow:hidden}
@@ -278,6 +278,7 @@ p{margin:0}
 }
 @media(max-width:380px){.grid8{gap:8px}.card .pic,.card .pic img{height:116px}.card h3{font-size:19px}.card{padding:12px 10px}}
 @media(max-width:899px){
+  .strip{z-index:0}
   .hero .logo,.hero .eyebrow,.hero h1,.hero .lead,.hero .acts,.hstage,.chips{animation:none}
 }
 .hstage:not(.ready) .hp,.hstage:not(.ready) .hp img{transition:none!important}
@@ -628,7 +629,7 @@ const build=()=>{
   const side=s=>mob?14:(s==='l'?Math.max(30,m*.5):W-Math.max(30,m*.5));
   const narrow=mob?16:Math.max(30,Math.min(m*.55,120));
   const pts=[],sy=scrollY,darkRanges=[];
-  let prevDark=null,prevBot=0,si=0;const gaps=[];
+  let prevDark=null,prevBot=0,prevGap=0,si=0;const gaps=[];
   $$('[data-river]').forEach(sec=>{
     const r=sec.getBoundingClientRect(),top=r.top+sy,bot=top+r.height,s=sec.dataset.river;
     const dk=sec.hasAttribute('data-dark');if(dk)darkRanges.push([top,bot]);
@@ -653,10 +654,10 @@ const build=()=>{
     }else{
       const x0=side(s);
       if(!pts.length){pts.push([W*.62,top+20,2]);pts.push([W*.7,top+110,narrow*.6])}
-      if(pts.length>2&&prevDark&&!dk){const lp=pts[pts.length-1];if(Math.abs(lp[0]-x0)>40){lp[1]=Math.min(lp[1],prevBot-360);pts.push([x0,prevBot-150,narrow])}}
+      if(pts.length>2&&prevDark&&!dk&&prevGap>260){const lp=pts[pts.length-1];if(Math.abs(lp[0]-x0)>40){lp[1]=Math.min(lp[1],prevBot-360);pts.push([x0,prevBot-150,narrow])}}
       pts.push([x0,top+(pts.length>2?inT:Math.min(220,r.height*.2)),narrow]);pts.push([x0,bot-70,narrow]);
     }
-    prevDark=dk;prevBot=bot;
+    prevDark=dk;prevBot=bot;prevGap=bot-Math.max(top,...[...sec.children].filter(c=>getComputedStyle(c).position!=='sticky').map(c=>c.getBoundingClientRect().bottom+sy));
   });
   DARK=darkRanges;if(pts.length<2){P=null;flora=[];return}
   const X=[],Y=[],Wd=[];
