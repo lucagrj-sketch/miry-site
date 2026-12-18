@@ -231,12 +231,13 @@ p{margin:0}
 
 /* celular: o rio corre pela margem esquerda e o conteúdo abre espaço para ele */
 @media(max-width:899px){
-  .wrap,.lojas{width:auto;margin-left:46px;margin-right:18px}
+  .wrap,.lojas{width:auto;margin-left:54px;margin-right:18px}
+  .hero .wrap{margin:0 20px}
   .nav .wrap{margin:0 16px}
   .ch,.jhead,.sab .wrap,.traco .wrap,.menu .wrap,.lojas{padding-left:0}
   .jhead{text-align:left}
-  .giant{width:auto;margin:0 18px 0 46px}
-  .strip{padding:0 18px 20px 46px;gap:14px}
+  .giant{width:auto;margin:0 18px 0 54px}
+  .strip{padding:0 18px 20px 54px;gap:14px}
   .hero{min-height:auto;padding:80px 0 40px}
   .hero .wrap{gap:12px}
   .hstage{height:min(46vh,380px)}
@@ -608,7 +609,7 @@ const build=()=>{
     const inT=prevDark===false&&dk?220:70;
     if(mob){ // no celular o rio corre pela margem esquerda, sem cruzar o texto
       const n=Math.max(1,Math.round(r.height/(VH*.45)));
-      for(let k=0;k<=n;k++){const yy=top+r.height*k/n;if(pts.length&&yy<=pts[pts.length-1][1]+30)continue;pts.push([17+Math.sin(yy/240)*4,yy,pts.length?28:2])}
+      for(let k=0;k<=n;k++){const yy=top+r.height*k/n;if(pts.length&&yy<=pts[pts.length-1][1]+30)continue;pts.push([20+Math.sin(yy/240)*4,yy,pts.length?34:2])}
       prevDark=dk;prevBot=bot;return}
     if(s==='c'){
       const jh=sec.querySelector('.jhead');const jt=(jh?jh.getBoundingClientRect().bottom+sy:top+300)+40;
@@ -663,6 +664,7 @@ const build=()=>{
       else if(r2<.13){const[x,y]=px(bank+22*sc);flora.push({t:'buriti',i,x,y,s:sc*(1+r3*.4),sd,ph:r1*6})}
       else if(r2<.165){const[x,y]=px(bank+30*sc);flora.push({t:'tree',i,x,y,s:sc*(1+r3*.6),sd,ph:r1*6,cipo:r4<.5})}
     }}
+  if(mob){const lim=52;flora=flora.filter(p=>{const r=p.r||(p.t==='tree'?30*p.s:20*p.s);return p.x+r<lim})}
   const ord={far:0,blob:1,tree:2,buriti:3,acai:4,edge:5};flora.sort((a,b)=>ord[a.t]-ord[b.t]);
 };
 let TW=null;
@@ -695,7 +697,7 @@ const canoe=(i,oy,t)=>{const x=P.X[i],y=P.Y[i]-oy,a=Math.atan2(P.NX[i],-P.NY[i])
 const draw=t=>{
   if(!P)return;
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,VH);
-  const oy=scrollY,head=RM?docH:oy+VH*.8;
+  const oy=scrollY,mobv=W<900,head=RM?docH:oy+VH*(mobv?1.15:.8);
   let i0=0;while(i0<P.N-1&&P.Y[i0]<oy-260)i0++;
   let i1=i0;while(i1<P.N-1&&P.Y[i1]<oy+VH+260&&P.Y[i1]<head)i1++;
   if(P.Y[0]>head||i1-i0<2)return;
@@ -706,20 +708,26 @@ const draw=t=>{
     if(p.t==='far')circ(p.x,y,p.r*g,p.c);
     else if(p.t==='blob'){circ(p.x,y,p.r*g,p.c);circ(p.x-p.r*.3*g,y-p.r*.35*g,p.r*.55*g,p.c2)}}
   // barranco e água: café com leite, mais escura na sombra da mata e clara no reflexo do céu
+  if(mobv){ // rio estreito: menos faixas, para não parecer madeira
+    fillBand(i0,i1,1,5,'#4a3a26',oy);
+    fillBand(i0,i1,1,0,'#6e5636',oy);
+    fillBand(i0,i1,.7,0,'#957650',oy);
+    fillBand(i0,i1,.3,0,'rgba(214,214,200,.22)',oy);
+  }else{
   fillBand(i0,i1,1,9,'#4a3a26',oy);
   fillBand(i0,i1,1,4,'#9c8664',oy);
   fillBand(i0,i1,1,0,'#5d4a2f',oy);
   fillBand(i0,i1,.9,0,'#7d6340',oy);
   fillBand(i0,i1,.72,0,'#9a7c52',oy);
   fillBand(i0,i1,.5,0,'#ad8f63',oy);
-  fillBand(i0,i1,.26,0,'rgba(214,214,200,.28)',oy);
+  fillBand(i0,i1,.26,0,'rgba(214,214,200,.28)',oy);}
   ctx.lineCap='round';const flow=-(RM?0:t*.03);
   // reflexo da mata na água, rente às margens
-  ctx.strokeStyle='rgba(28,62,30,.45)';ctx.lineWidth=5;ctx.setLineDash([]);lane(i0,i1,.9,oy);lane(i0,i1,-.9,oy);
+  ctx.setLineDash([]);if(!mobv){ctx.strokeStyle='rgba(28,62,30,.45)';ctx.lineWidth=5;lane(i0,i1,.9,oy);lane(i0,i1,-.9,oy)}
   ctx.strokeStyle='rgba(235,240,235,.16)';ctx.lineWidth=2.4;ctx.setLineDash([30,80]);
-  [-.55,-.2,.2,.5].forEach((k,j)=>{ctx.lineDashOffset=flow*(1+j*.15)+j*41;lane(i0,i1,k,oy)});
+  (mobv?[-.15]:[-.55,-.2,.2,.5]).forEach((k,j)=>{ctx.lineDashOffset=flow*(1+j*.15)+j*41;lane(i0,i1,k,oy)});
   ctx.strokeStyle='rgba(255,252,240,.4)';ctx.lineWidth=1.2;ctx.setLineDash([5,120]);
-  [-.32,.06,.38].forEach((k,j)=>{ctx.lineDashOffset=flow*1.7+j*57;lane(i0,i1,k,oy)});
+  (mobv?[.3]:[-.32,.06,.38]).forEach((k,j)=>{ctx.lineDashOffset=flow*1.7+j*57;lane(i0,i1,k,oy)});
   ctx.setLineDash([]);
   // vegetação da beira, palmeiras e árvores (por cima)
   for(const p of flora){if(p.i<i0||p.i>i1)continue;const g=grow(p.y);if(g<=0)continue;const y=p.y-oy;
