@@ -569,8 +569,9 @@ const build=()=>{
   $$('[data-river]').forEach(sec=>{
     const r=sec.getBoundingClientRect(),top=r.top+sy,bot=top+r.height,s=sec.dataset.river;
     if(s==='c'){
+      const jh=sec.querySelector('.jhead');const jt=jh?jh.getBoundingClientRect().bottom+sy+30:top+60;pts.push([side('r'),top+40,narrow]);
       const wide=mob?Math.max(60,W*.16):Math.max(130,W*.12);const n=Math.max(4,Math.round(r.height/(VH*.55)));
-      for(let k=0;k<=n;k++){const yy=top+60+(r.height-120)*k/n;const xx=mob?(k%2?W*.12:28):W/2+Math.sin(k*1.25)*W*.035;pts.push([xx,yy,k===0||k===n?narrow*1.3:wide])}
+      for(let k=0;k<=n;k++){const yy=jt+(bot-60-jt)*k/n;const xx=mob?(k%2?W*.12:28):W/2+Math.sin(k*1.25)*W*.035;pts.push([xx,yy,k===0||k===n?narrow*1.3:wide])}
     }else if(s==='end'){
       pts.push([side('r'),top+40,narrow]);pts.push([W*.62,top+r.height*.45,narrow*1.6]);pts.push([W/2,bot-140,mob?W*.5:W*.34]);
     }else{
@@ -602,9 +603,10 @@ const build=()=>{
       const type=r2<.13?'palm':r2<.2?'fruit':'bush';
       plants.push({i,x:X[i]+NX[i]*off*sd,y:Y[i]+NY[i]*off*sd,sd,s:scale*(.7+r3*.7),type,c:GREENS[Math.floor(r1*GREENS.length)],seed:r3*10,fc:['#5A2A82','#F2862E','#F3C640','#D72A5B','#E6D56A'][Math.floor(r2*50)%5]})}}
 };
-const edge=(i0,i1,k,add)=>{const L=[],R=[];for(let i=i0;i<=i1;i++){const h=P.W[i]/2*k+add;L.push(P.X[i]+P.NX[i]*h,P.Y[i]+P.NY[i]*h);R.push(P.X[i]-P.NX[i]*h,P.Y[i]-P.NY[i]*h)}return[L,R]};
+let TW=null;
+const edge=(i0,i1,k,add)=>{const L=[],R=[];for(let i=i0;i<=i1;i++){const h=TW[i-i0]/2*k+add*Math.min(1,TW[i-i0]/12);L.push(P.X[i]+P.NX[i]*h,P.Y[i]+P.NY[i]*h);R.push(P.X[i]-P.NX[i]*h,P.Y[i]-P.NY[i]*h)}return[L,R]};
 const fillBand=(i0,i1,k,add,col,oy)=>{const[L,R]=edge(i0,i1,k,add);ctx.beginPath();ctx.moveTo(L[0],L[1]-oy);for(let j=2;j<L.length;j+=2)ctx.lineTo(L[j],L[j+1]-oy);for(let j=R.length-2;j>=0;j-=2)ctx.lineTo(R[j],R[j+1]-oy);ctx.closePath();ctx.fillStyle=col;ctx.fill()};
-const lane=(i0,i1,k,oy)=>{ctx.beginPath();for(let i=i0;i<=i1;i++){const h=P.W[i]/2*k;const xx=P.X[i]+P.NX[i]*h,yy=P.Y[i]+P.NY[i]*h-oy;i===i0?ctx.moveTo(xx,yy):ctx.lineTo(xx,yy)}ctx.stroke()};
+const lane=(i0,i1,k,oy)=>{ctx.beginPath();for(let i=i0;i<=i1;i++){const h=TW[i-i0]/2*k;const xx=P.X[i]+P.NX[i]*h,yy=P.Y[i]+P.NY[i]*h-oy;i===i0?ctx.moveTo(xx,yy):ctx.lineTo(xx,yy)}ctx.stroke()};
 const bush=(p,t)=>{const s=p.s;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.sin(t*.0012+p.seed)*.06);
   for(let k=0;k<5;k++){const a=k/5*Math.PI*2+p.seed;ctx.fillStyle=GREENS[(k+Math.floor(p.seed))%GREENS.length];ctx.beginPath();ctx.ellipse(Math.cos(a)*7*s,Math.sin(a)*5*s,9*s,5.5*s,a,0,Math.PI*2);ctx.fill()}
   ctx.fillStyle=p.c;ctx.beginPath();ctx.ellipse(0,0,8*s,6*s,p.seed,0,Math.PI*2);ctx.fill();ctx.restore()};
@@ -627,15 +629,17 @@ const draw=t=>{
   let i0=0;while(i0<P.N-1&&P.Y[i0]<oy-160)i0++;
   let i1=i0;while(i1<P.N-1&&P.Y[i1]<oy+VH+160&&P.Y[i1]<head)i1++;
   if(P.Y[0]>head||i1-i0<2)return;
+  TW=[];for(let i=i0;i<=i1;i++)TW.push(P.W[i]*(RM?1:Math.sqrt(clamp((head-P.Y[i])/110))));
   // margem: sombra da mata, barro, areia
   fillBand(i0,i1,1,26,'rgba(8,24,12,.45)',oy);
   fillBand(i0,i1,1,11,'#5b4128',oy);
   fillBand(i0,i1,1,6,'#b9976a',oy);
   // água barrenta
-  fillBand(i0,i1,1,0,'#3b2f1c',oy);
-  fillBand(i0,i1,.86,0,'#58422a',oy);
-  fillBand(i0,i1,.6,0,'#6b5233',oy);
-  fillBand(i0,i1,.3,0,'#7a6040',oy);
+  fillBand(i0,i1,1,0,'#43341f',oy);
+  fillBand(i0,i1,.88,0,'#6a5233',oy);
+  fillBand(i0,i1,.66,0,'#836844',oy);
+  fillBand(i0,i1,.42,0,'#957a54',oy);
+  fillBand(i0,i1,.18,0,'rgba(190,200,200,.18)',oy);
   // reflexo do céu e correnteza
   ctx.lineCap='round';
   const flow=-(RM?0:t*.03);
@@ -646,8 +650,6 @@ const draw=t=>{
   ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=1.2;ctx.setLineDash([3,9]);ctx.lineDashOffset=flow*.4;
   lane(i0,i1,.93,oy);lane(i0,i1,-.93,oy);
   ctx.setLineDash([]);
-  // a ponta do rio avançando
-  if(P.Y[i1]>=head-12&&i1<P.N-1){const hx=P.X[i1],hy=P.Y[i1]-oy,hw=P.W[i1]/2;ctx.fillStyle='#58422a';ctx.beginPath();ctx.arc(hx,hy,hw,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(hx,hy,hw+2+Math.sin(t*.006)*2,0,Math.PI);ctx.stroke()}
   // mata nas margens
   for(const p of plants){if(p.i<i0||p.i>i1)continue;const q={...p,y:p.y-oy};
     const grow=clamp((head-p.y)/140);if(grow<=0)continue;q.s=p.s*grow;
