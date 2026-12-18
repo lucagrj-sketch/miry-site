@@ -9,7 +9,9 @@
 <meta property="og:title" content="Miry, sorveteria de frutas da Amazônia">
 <meta property="og:description" content="Oito sabores da Amazônia o ano inteiro. Venha provar na loja.">
 <meta property="og:image" content="img/prancha.jpg">
-<link rel="icon" href="img/logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Figtree:wght@400;500;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..900,100,1&display=swap" rel="stylesheet">
@@ -155,12 +157,18 @@ p{margin:0}
 /* traço */
 .traco{background:var(--jenipapo);color:var(--caulim);padding:120px 0}
 .traco .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center}
-.plate{position:relative;aspect-ratio:1;border-radius:50%;background:var(--caulim);box-shadow:inset 0 0 0 10px #d9cbb2,0 30px 80px #0008;overflow:hidden}
-.plate svg{width:100%;height:100%}
+.plate{position:relative;aspect-ratio:1;border-radius:50%;background:var(--pbg,var(--caulim));transition:background .8s ease;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 0 0 10px #d9cbb2,0 30px 80px #0008;overflow:hidden}
+.plate svg{width:100%;height:100%;animation:spin 14s linear infinite}
+.plate.paused svg{animation-play-state:paused}
+@keyframes spin{to{transform:rotate(360deg)}}
+.motif{margin-top:14px;font:800 15px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase;color:#9fb39f}
+.motif b{color:var(--sun);font-weight:800}
 .plate .ln{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .traco .txt p{margin-top:22px;max-width:52ch;color:#d6dccf}
 .pig{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
-.pig span{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:999px;background:#ffffff12;font-weight:600;font-size:15px}
+.pig span{animation:pin2 .5s cubic-bezier(.3,1.5,.5,1) both;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:999px;background:#ffffff12;font-weight:600;font-size:15px}
+.pig.out span{opacity:0;transform:scale(.8);transition:.3s}
+@keyframes pin2{from{opacity:0;transform:translateY(8px) scale(.85)}}
 .pig span i{width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 2px #ffffff33}
 .loupe{position:relative;border-radius:24px;overflow:hidden;cursor:zoom-in;touch-action:pan-y;background:#cfe3c6}
 .loupe img{width:100%;height:auto}
@@ -327,13 +335,9 @@ p{margin:0}
         <p class="eyebrow" style="color:var(--sun)">A embalagem</p>
         <h2 id="traco-t">O traço vem de Marajó</h2>
         <p>Os desenhos dos potes são inspirados na cerâmica marajoara, feita pelos povos indígenas que viveram na Ilha de Marajó, no Pará, entre os séculos V e XIV. Linhas em degrau, espirais e losangos pintados com pigmentos da natureza.</p>
-        <p>A ideia é homenagear, não copiar. Cada sabor ganhou um padrão próprio, desenhado a partir da sua fruta.</p>
-        <div class="pig">
-          <span style="--c:#C8432B"><i></i>Urucum</span>
-          <span style="--c:#F1E8D8"><i></i>Caulim</span>
-          <span style="--c:#2A2F4A"><i></i>Jenipapo</span>
-          <span style="--c:#1A1717"><i></i>Carvão</span>
-        </div>
+        <p>A roda ao lado gira e passa por alguns motivos documentados nessa cerâmica: espirais, gregas, serpentes, rostos estilizados e losangos. Desenhos nossos, para homenagear e não copiar. As cores mostram os pigmentos de cada um.</p>
+        <div class="pig" id="pig" aria-live="polite"></div>
+        <p class="motif">Motivo na roda: <b id="motif"></b></p>
       </div>
     </div>
     <div class="loupe-row">
@@ -369,14 +373,14 @@ p{margin:0}
       <div class="cols">
         <div>
           <h3>Na colher</h3>
-          <ul><li>1 bola <em>R$ a definir</em></li><li>2 bolas <em>R$ a definir</em></li><li>Casquinha artesanal <em>+ a definir</em></li></ul>
+          <ul><li>1 bola <em>R$ 18</em></li><li>2 bolas <em>R$ 28</em></li><li>Casquinha artesanal <em>+ R$ 4</em></li></ul>
         </div>
         <div>
           <h3>Para levar</h3>
-          <ul><li>Pote 473 ml <em>R$ a definir</em></li><li>Caixa com 4 potes <em>R$ a definir</em></li><li>Calda de cupuaçu ou açaí <em>+ a definir</em></li></ul>
+          <ul><li>Pote 473 ml <em>R$ 68</em></li><li>Caixa com 4 potes <em>R$ 245</em></li><li>Calda de cupuaçu ou açaí <em>+ R$ 6</em></li></ul>
         </div>
       </div>
-      <p class="note">Os oito sabores estão em todas as opções. Preços a definir pela marca.</p>
+      <p class="note">Os oito sabores estão em todas as opções. Na caixa, você escolhe os quatro sabores.</p>
     </div>
     <div class="pic"><img src="img/caixa.jpg" alt="Caixa de papelão kraft aberta com quatro potes da miry" width="1120" height="1400" loading="lazy"></div>
   </div>
@@ -449,7 +453,7 @@ hs.addEventListener('pointerenter',()=>clearInterval(timer));hs.addEventListener
 show(4);auto();
 
 /* sabores */
-$('#grid8').innerHTML=F.map(x=>`<article class="card" style="--bg:${x.bg};--lid:${x.lid}"><div class="pic"><img src="img/cut-${x.k}.webp" alt="Pote de sorvete miry sabor ${x.n}, 473 ml" width="720" height="840" loading="lazy"></div><h3>${x.n}</h3><p>${x.d}</p><div class="meta">Pote 473 ml<em>R$ a definir</em></div></article>`).join('');
+$('#grid8').innerHTML=F.map(x=>`<article class="card" style="--bg:${x.bg};--lid:${x.lid}"><div class="pic"><img src="img/cut-${x.k}.webp" alt="Pote de sorvete miry sabor ${x.n}, 473 ml" width="720" height="840" loading="lazy"></div><h3>${x.n}</h3><p>${x.d}</p><div class="meta">Pote 473 ml<em>R$ 68</em></div></article>`).join('');
 
 /* gotas */
 const dr=$('#drips');
@@ -462,19 +466,65 @@ const big=$('[data-words]');
 [...big.childNodes].forEach(c=>{if(c.nodeType===3){const fr=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w))fr.append(w);else{const s=document.createElement('span');s.textContent=w;fr.append(s)}});c.replaceWith(fr)}else if(c.classList&&c.classList.contains('hl')){const s=document.createElement('span');s.className='hl';s.textContent=c.textContent;c.replaceWith(s)}});
 const words=$$('[data-words] span');
 
-/* prato marajoara */
-const ps=$('#plsvg');let pd='';const C=300;
-let x=C,y=C,d=`M${x} ${y}`,len=14,dir=0;const dv=[[1,0],[0,1],[-1,0],[0,-1]];
-for(let i=0;i<22;i++){x+=dv[dir][0]*len;y+=dv[dir][1]*len;d+=`L${x} ${y}`;dir=(dir+1)%4;if(i%2)len+=14}
-pd+=`<path class="ln" d="${d}" stroke="#1A1717" stroke-width="9"/>`;
-[200,232].forEach((r,j)=>{pd+=`<path class="ln" d="M${C} ${C-r}L${C+r} ${C}L${C} ${C+r}L${C-r} ${C}Z" stroke="${j?'#B23A22':'#1A1717'}" stroke-width="${j?10:5}"/>`});
-const st=r=>{let s='';for(let i=0;i<=48;i++){const a=i/48*Math.PI*2,rr=r+(i%2?14:0);s+=(i?'L':'M')+(C+Math.cos(a)*rr).toFixed(1)+' '+(C+Math.sin(a)*rr).toFixed(1)}return s};
-pd+=`<path class="ln" d="${st(262)}" stroke="#B23A22" stroke-width="6"/>`;
-[[1,1],[-1,1],[1,-1],[-1,-1]].forEach(([sx,sy])=>{let s=`M${C+sx*150} ${C+sy*20}`;for(let k=0;k<5;k++){s+=`L${C+sx*(150-k*26)} ${C+sy*(20+k*26)}L${C+sx*(150-(k+1)*26)} ${C+sy*(20+k*26)}`}pd+=`<path class="ln" d="${s}" stroke="#B23A22" stroke-width="7"/>`});
-for(let i=0;i<16;i++){const a=i/16*Math.PI*2+.2;pd+=`<circle class="dot" cx="${(C+Math.cos(a)*246).toFixed(1)}" cy="${(C+Math.sin(a)*246).toFixed(1)}" r="6" fill="#1A1717"/>`}
-ps.innerHTML=pd;
-const lns=$$('#plsvg .ln'),dots=$$('#plsvg .dot');
-lns.forEach(p=>{const l=p.getTotalLength();p.dataset.l=l;p.style.strokeDasharray=l;p.style.strokeDashoffset=RM?0:l});
+/* prato marajoara: gira sozinho e troca de motivo a cada volta */
+const ps=$('#plsvg'),plate=$('#plate'),pigBox=$('#pig'),motif=$('#motif');const C=300;
+const PG={urucum:['Urucum','#B23A22'],caulim:['Caulim','#F1E8D8'],jenipapo:['Jenipapo','#2A2F4A'],carvao:['Carvão','#1A1717']};
+const ln=(d,c,w)=>`<path class="ln" d="${d}" stroke="${c}" stroke-width="${w}"/>`;
+const dot=(x,y,r,c)=>`<circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${c}"/>`;
+const pol=(r,a)=>[C+Math.cos(a)*r,C+Math.sin(a)*r];
+const sqSpiral=(cx,cy,n,st,rot=0)=>{let x=cx,y=cy,d=`M${x} ${y}`,len=st,dir=rot;const dv=[[1,0],[0,1],[-1,0],[0,-1]];for(let i=0;i<n;i++){x+=dv[dir%4][0]*len;y+=dv[dir%4][1]*len;d+=`L${x} ${y}`;dir++;if(i%2)len+=st}return d};
+const ring=(r,f)=>{let s='';const N=180;for(let i=0;i<=N;i++){const a=i/N*Math.PI*2;const[x,y]=pol(r+f(a,i),a);s+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return s};
+const rot=(d,deg)=>d; // os desenhos usam simetria girando os grupos
+const grp=(inner,deg)=>`<g transform="rotate(${deg} ${C} ${C})">${inner}</g>`;
+const DES=[
+ {n:'Espiral e degrau',bg:PG.caulim[1],pg:['caulim','urucum','carvao'],f:()=>{const K=PG.carvao[1],R=PG.urucum[1];let s=ln(sqSpiral(C,C,22,14),K,9);
+   [200,232].forEach((r,j)=>s+=ln(`M${C} ${C-r}L${C+r} ${C}L${C} ${C+r}L${C-r} ${C}Z`,j?R:K,j?10:5));
+   s+=ln(ring(258,(a,i)=>i%2?14:0),R,6);
+   [[1,1],[-1,1],[1,-1],[-1,-1]].forEach(([sx,sy])=>{let d=`M${C+sx*150} ${C+sy*20}`;for(let k=0;k<5;k++)d+=`L${C+sx*(150-k*26)} ${C+sy*(20+k*26)}L${C+sx*(150-(k+1)*26)} ${C+sy*(20+k*26)}`;s+=ln(d,R,7)});
+   for(let i=0;i<16;i++){const[x,y]=pol(246,i/16*Math.PI*2+.2);s+=dot(x,y,6,K)}return s}},
+ {n:'Serpente',bg:'#B4462B',pg:['urucum','caulim','carvao'],f:()=>{const W=PG.caulim[1],K=PG.carvao[1];let s='';
+   s+=ln(ring(200,a=>Math.sin(a*14)*22),W,16);s+=ln(ring(200,a=>Math.sin(a*14)*22),K,5);
+   const[hx,hy]=pol(200,-Math.PI/2);s+=dot(hx+10,hy-4,5,K);
+   s+=ln(ring(258,()=>0),K,8);s+=ln(ring(132,()=>0),W,6);
+   for(let i=0;i<12;i++){const a=i/12*Math.PI*2,b=a+Math.PI/12;const[x1,y1]=pol(128,a),[x2,y2]=pol(70,a+Math.PI/24),[x3,y3]=pol(128,b);s+=ln(`M${x1} ${y1}L${x2} ${y2}L${x3} ${y3}`,K,6)}
+   s+=ln(sqSpiral(C-6,C-6,14,9),W,7);
+   for(let i=0;i<24;i++){const[x,y]=pol(240,i/24*Math.PI*2);s+=dot(x,y,4.5,W)}return s}},
+ {n:'Rosto',bg:PG.caulim[1],pg:['caulim','jenipapo','urucum'],f:()=>{const J=PG.jenipapo[1],R=PG.urucum[1];let s='';
+   s+=ln(sqSpiral(222,250,12,10),J,8);s+=ln(sqSpiral(378,250,12,10,2),J,8);
+   s+=ln(`M170 196H430M300 196V352M262 352H338`,J,12);
+   s+=ln(`M240 400H360V430H240Z`,R,9);s+=ln(`M262 415H338`,J,5);
+   s+=ln(`M150 170L150 460L300 520L450 460L450 170L300 120Z`,R,8);
+   let g='';for(let k=0;k<6;k++)g+=`L${(k%2?14:0)} ${k*20}`;
+   [[-1],[1]].forEach(([sx])=>{let d=`M${C+sx*190} 200`;for(let k=0;k<8;k++)d+=`L${C+sx*(190+(k%2?24:0))} ${200+k*30}`;s+=ln(d,J,6)});
+   s+=ln(ring(262,(a,i)=>(i%6<3)?0:16),J,6);return s}},
+ {n:'Grega',bg:PG.caulim[1],pg:['caulim','carvao','urucum'],f:()=>{const K=PG.carvao[1],R=PG.urucum[1];let s='';
+   s+=ln(ring(234,(a,i)=>(Math.floor(i/5)%2)?22:-4),K,8);
+   s+=ln(ring(272,()=>0),R,7);s+=ln(ring(190,()=>0),R,5);
+   s+=ln(`M${C} 128V472M128 ${C}H472`,K,10);
+   [[1,1,0],[-1,1,1],[-1,-1,2],[1,-1,3]].forEach(([sx,sy,r])=>s+=ln(sqSpiral(C+sx*76,C+sy*76,12,9,r),R,7));
+   s+=dot(C,C,14,K);return s}},
+ {n:'Losangos',bg:PG.jenipapo[1],pg:['jenipapo','caulim','urucum'],f:()=>{const W=PG.caulim[1],R=PG.urucum[1];let s='';
+   for(let gy=-1;gy<=1;gy++)for(let gx=-1;gx<=1;gx++){const cx=C+gx*150,cy=C+gy*150;if(Math.hypot(cx-C,cy-C)>220)continue;
+     [64,42,20].forEach((r,j)=>s+=ln(`M${cx} ${cy-r}L${cx+r} ${cy}L${cx} ${cy+r}L${cx-r} ${cy}Z`,j===1?R:W,j===1?7:5))}
+   for(let gy=-1;gy<=0;gy++)for(let gx=-1;gx<=0;gx++){const cx=C+75+gx*150,cy=C+75+gy*150;s+=dot(cx,cy,9,R)}
+   s+=ln(ring(262,(a,i)=>i%3?0:-18),W,7);return s}}
+];
+let di=0,drawT=0;
+const drawIn=()=>{const lns=[...ps.querySelectorAll('.ln')],dts=[...ps.querySelectorAll('.dot')];
+  lns.forEach(p=>{const l=p.getTotalLength();p.style.strokeDasharray=l;p.style.transition='none';p.style.strokeDashoffset=RM?0:l});
+  dts.forEach(d=>{d.style.transition='none';d.style.opacity=RM?1:0});
+  if(RM)return;void ps.getBoundingClientRect();
+  lns.forEach((p,i)=>{p.style.transition=`stroke-dashoffset 1.5s cubic-bezier(.6,0,.2,1) ${i*.08}s`;p.style.strokeDashoffset=0});
+  dts.forEach((d,i)=>{d.style.transition=`opacity .3s ${.6+i*.03}s`;d.style.opacity=1})};
+const setDesign=i=>{di=(i+DES.length)%DES.length;const D=DES[di];ps.innerHTML=D.f();plate.style.setProperty('--pbg',D.bg);
+  pigBox.innerHTML=D.pg.map((k,j)=>`<span style="--c:${PG[k][1]};animation-delay:${j*.08}s"><i></i>${PG[k][0]}</span>`).join('');
+  motif.textContent=D.n;drawIn()};
+const fadeOut=cb=>{if(RM)return cb();ps.querySelectorAll('.ln').forEach(p=>{p.style.transition='stroke-dashoffset .5s ease-in';p.style.strokeDashoffset=p.getTotalLength()});ps.querySelectorAll('.dot').forEach(d=>{d.style.transition='opacity .3s';d.style.opacity=0});pigBox.classList.add('out');setTimeout(()=>{pigBox.classList.remove('out');cb()},520)};
+setDesign(0);
+let plVis=true;if(window.IntersectionObserver)new IntersectionObserver(es=>{plVis=es[0].isIntersecting;plate.classList.toggle('paused',!plVis)}).observe(plate);
+// a cada volta completa (o giro dura 14 s), troca de motivo
+plate.addEventListener('animationiteration',e=>{if(e.target!==ps)return;fadeOut(()=>setDesign(di+1))});
+plate.addEventListener('click',()=>fadeOut(()=>setDesign(di+1)));
 
 /* lupa */
 const lp=$('#loupe'),lens=$('#lens'),limg=lp.querySelector('img');const Z=2.6;
@@ -633,7 +683,7 @@ const draw=t=>{
 };
 
 /* rolagem */
-const nav=$('#nav'),mani=$('#mani'),plate=$('#plate'),giant=$('#giant'),darks=$$('[data-dark]');
+const nav=$('#nav'),mani=$('#mani'),giant=$('#giant'),darks=$$('[data-dark]');
 let lastOn=-1;
 const onScroll=()=>{
   const h=innerHeight;
@@ -641,8 +691,6 @@ const onScroll=()=>{
   nav.classList.toggle('dark',darks.some(s=>{const r=s.getBoundingClientRect();return r.top<60&&r.bottom>60}));
   const dRect=dr.getBoundingClientRect();const dp2=clamp((h-dRect.top)/(h*.9));dps.forEach((p,i)=>p.style.transform=`scaleY(${RM?1:.25+dp2*(1+(i%3)*.5)})`);
   if(!RM){const mr=mani.getBoundingClientRect();const mp=clamp(-mr.top/(mr.height-h));const on=Math.round(clamp(mp/.7)*words.length);if(on!==lastOn){lastOn=on;words.forEach((w,i)=>w.classList.toggle('on',i<on))}}
-  const pr=plate.getBoundingClientRect();const pp=RM?1:clamp((h-pr.top)/(h*.9+pr.height*.4));
-  if(!RM){lns.forEach((p,i)=>{const s2=i/lns.length*.5;p.style.strokeDashoffset=p.dataset.l*(1-clamp((pp-s2)/.5))});dots.forEach((d,i)=>d.style.opacity=pp>.6+i/40?1:0);plate.style.transform=`rotate(${(1-pp)*-30}deg)`}
   const gr=giant.getBoundingClientRect();const gp=clamp((h-gr.top)/gr.height);if(!RM)giant.style.transform=`scale(${.92+gp*.08},${.8+gp*.2})`;
 };
 addEventListener('scroll',onScroll,{passive:true});
