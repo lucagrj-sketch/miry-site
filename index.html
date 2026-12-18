@@ -573,11 +573,11 @@ const build=()=>{
       const wide=mob?Math.max(60,W*.16):Math.max(130,W*.12);const n=Math.max(4,Math.round(r.height/(VH*.55)));
       for(let k=0;k<=n;k++){const yy=jt+(bot-60-jt)*k/n;const xx=mob?(k%2?W*.12:28):W/2+Math.sin(k*1.25)*W*.012;pts.push([xx,yy,k===0||k===n?narrow*1.3:wide])}
     }else if(s==='end'){
-      pts.push([side('r'),top+40,narrow]);pts.push([W*.62,top+r.height*.45,narrow*1.6]);pts.push([W/2,bot-140,mob?W*.5:W*.34]);
+      pts.push([side('r'),top+70,narrow]);pts.push([W*.62,top+r.height*.45,narrow*1.6]);pts.push([W/2,bot-140,mob?W*.5:W*.34]);
     }else{
       const x0=side(s);
       if(!pts.length){pts.push([W*.62,top+20,2]);pts.push([W*.7,top+110,narrow*.6])}
-      pts.push([x0,top+Math.min(220,r.height*.2),narrow]);pts.push([x0,bot-Math.min(160,r.height*.15),narrow]);
+      pts.push([x0,top+(pts.length>2?70:Math.min(220,r.height*.2)),narrow]);pts.push([x0,bot-70,narrow]);
     }
   });
   // spline Catmull-Rom com largura
