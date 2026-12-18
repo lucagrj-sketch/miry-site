@@ -228,6 +228,48 @@ p{margin:0}
 .foot .fine{display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;padding:28px 0 36px;font-size:13px;color:#b9cdbc}
 @media(max-width:900px){.lojas{grid-template-columns:1fr;padding-left:20px}.lojas dl{grid-template-columns:1fr}}
 
+
+/* celular: o rio corre pela margem esquerda e o conteúdo abre espaço para ele */
+@media(max-width:899px){
+  .wrap,.lojas{width:auto;margin-left:46px;margin-right:18px}
+  .nav .wrap{margin:0 16px}
+  .ch,.jhead,.sab .wrap,.traco .wrap,.menu .wrap,.lojas{padding-left:0}
+  .jhead{text-align:left}
+  .giant{width:auto;margin:0 18px 0 46px}
+  .strip{padding:0 18px 20px 46px;gap:14px}
+  .hero{min-height:auto;padding:80px 0 40px}
+  .hero .wrap{gap:12px}
+  .hstage{height:min(46vh,380px)}
+  .hp{width:min(54%,230px);margin-left:calc(min(54%,230px) / -2)}
+  .hero .logo{width:150px}
+  .hero .eyebrow{margin-top:16px}
+  .hero h1{font-size:clamp(32px,8.6vw,40px)}
+  .hero .lead{font-size:16px}
+  .hero .acts .btn{flex:1 1 auto;justify-content:center}
+  .chips button{width:36px;height:36px}
+  h2{font-size:clamp(34px,9vw,52px)}
+  .sab,.traco,.rua,.menu{padding:80px 0}
+  .jorn{padding:90px 0 40px}
+  .ch{padding:40px 0;gap:22px}
+  .grid8{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:32px}
+  .card{padding:14px 12px;border-radius:18px}
+  .card .pic{height:150px;margin-bottom:10px}
+  .card .pic img{height:150px}
+  .card h3{font-size:22px}
+  .card p{font-size:13px;margin-top:6px}
+  .card .meta{font-size:12px;margin-top:10px;padding-top:8px}
+  .card .meta em{font-weight:700;color:var(--ink)}
+  .loupe-row{margin-top:56px;gap:20px}
+  .lojas{padding:80px 0 60px;gap:36px}
+  .lojas dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .lojas dd{font-size:16px}
+  .lojas .acts .btn{flex:1 1 auto;justify-content:center}
+  .cols{gap:8px;margin-top:28px}
+  .menu .pic{aspect-ratio:4/3}
+  .foot .fine{flex-direction:column}
+  .mani .big{font-size:clamp(26px,7.4vw,36px)}
+}
+@media(max-width:380px){.grid8{gap:8px}.card .pic,.card .pic img{height:128px}.card h3{font-size:20px}}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .mani{height:auto}.mstick{position:relative;height:auto;padding:100px 0}
@@ -504,9 +546,9 @@ const DES=[
    [[1,1,0],[-1,1,1],[-1,-1,2],[1,-1,3]].forEach(([sx,sy,r])=>s+=ln(sqSpiral(C+sx*76,C+sy*76,12,9,r),R,7));
    s+=dot(C,C,14,K);return s}},
  {n:'Losangos',bg:PG.jenipapo[1],pg:['jenipapo','caulim','urucum'],f:()=>{const W=PG.caulim[1],R=PG.urucum[1];let s='';
-   for(let gy=-1;gy<=1;gy++)for(let gx=-1;gx<=1;gx++){const cx=C+gx*150,cy=C+gy*150;if(Math.hypot(cx-C,cy-C)>220)continue;
+   for(let gy=-1;gy<=1;gy++)for(let gx=-1;gx<=1;gx++){const cx=C+gx*150,cy=C+gy*150;if(Math.hypot(cx-C,cy-C)>180)continue;
      [64,42,20].forEach((r,j)=>s+=ln(`M${cx} ${cy-r}L${cx+r} ${cy}L${cx} ${cy+r}L${cx-r} ${cy}Z`,j===1?R:W,j===1?7:5))}
-   for(let gy=-1;gy<=0;gy++)for(let gx=-1;gx<=0;gx++){const cx=C+75+gx*150,cy=C+75+gy*150;s+=dot(cx,cy,9,R)}
+   for(let gy=-1;gy<=0;gy++)for(let gx=-1;gx<=0;gx++){const cx=C+75+gx*150,cy=C+75+gy*150;s+=ln(`M${cx} ${cy-26}L${cx+26} ${cy}L${cx} ${cy+26}L${cx-26} ${cy}Z`,R,6);s+=dot(cx,cy,6,W)}
    s+=ln(ring(262,(a,i)=>i%3?0:-18),W,7);return s}}
 ];
 let di=0,drawT=0;
@@ -564,6 +606,10 @@ const build=()=>{
     const dk=sec.hasAttribute('data-dark');if(dk)darkRanges.push([top,bot]);
     // a travessia de um lado para o outro acontece sempre no trecho escuro, longe do texto
     const inT=prevDark===false&&dk?220:70;
+    if(mob){ // no celular o rio corre pela margem esquerda, sem cruzar o texto
+      const n=Math.max(1,Math.round(r.height/(VH*.45)));
+      for(let k=0;k<=n;k++){const yy=top+r.height*k/n;if(pts.length&&yy<=pts[pts.length-1][1]+30)continue;pts.push([17+Math.sin(yy/240)*4,yy,pts.length?28:2])}
+      prevDark=dk;prevBot=bot;return}
     if(s==='c'){
       const jh=sec.querySelector('.jhead');const jt=(jh?jh.getBoundingClientRect().bottom+sy:top+300)+40;
       const wide=mob?Math.max(60,W*.16):Math.max(150,W*.13);
@@ -599,7 +645,7 @@ const build=()=>{
   // a mata: camadas de copa, palmeiras de açaí, buritis, árvores altas e cipós
   flora=[];let acc=0,k=0;
   for(let i=1;i<N;i++){acc+=S[i]-S[i-1];if(acc<(mob?18:11))continue;acc=0;k++;
-    const dk=isDark(Y[i]);if(!dk&&X[i]>m+40&&X[i]<W-m-40)continue;const sc=clamp(Wd[i]/100,.5,1.1)*(mob?.65:1);
+    const dk=isDark(Y[i]);if(!dk&&X[i]>m+40&&X[i]<W-m-40)continue;const sc=mob?.58:clamp(Wd[i]/100,.5,1.1);
     for(const sd of[-1,1]){
       const r1=rnd(k*3.1+sd),r2=rnd(k*7.7+sd*2),r3=rnd(k*1.3+sd*5),r4=rnd(k*9.9+sd*3);
       const bank=Wd[i]/2+6;
@@ -640,7 +686,7 @@ const drawTree=(p,y,t,g)=>{const s=p.s*g,h=34*s;ctx.save();ctx.translate(p.x,y);
   [[-8,-8,7],[6,-12,7]].forEach(([dx,dy,r])=>circ(dx*s+sw,dy*s,r*s,LIT[1]));
   if(p.cipo){ctx.strokeStyle='#2c5a32';ctx.lineWidth=1.2*s;for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo((-10+k*10)*s,6*s);ctx.quadraticCurveTo((-8+k*10)*s+Math.sin(t*.002+k)*3,24*s,(-10+k*10)*s,(30+k*6)*s);ctx.stroke()}}
   ctx.restore()};
-const canoe=(i,oy,t)=>{const x=P.X[i],y=P.Y[i]-oy,a=Math.atan2(P.NX[i],-P.NY[i]),s=clamp(P.W[i]/120,.5,1.3);ctx.save();ctx.translate(x+Math.sin(t*.002)*P.W[i]*.12,y);ctx.rotate(a+Math.sin(t*.0018)*.06+Math.PI/2);ctx.scale(s,s);
+const canoe=(i,oy,t)=>{const x=P.X[i],y=P.Y[i]-oy,a=Math.atan2(P.NX[i],-P.NY[i]),s=W<900?.42:clamp(P.W[i]/120,.5,1.3);ctx.save();ctx.translate(x+Math.sin(t*.002)*P.W[i]*(W<900?.05:.12),y);ctx.rotate(a+Math.sin(t*.0018)*.06+Math.PI/2);ctx.scale(s,s);
   ctx.fillStyle='#00000030';ctx.beginPath();ctx.ellipse(2,4,24,7,0,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#6b3f1f';ctx.beginPath();ctx.moveTo(-24,0);ctx.quadraticCurveTo(0,-9,24,0);ctx.quadraticCurveTo(0,9,-24,0);ctx.fill();
   ctx.fillStyle='#a0703c';ctx.beginPath();ctx.moveTo(-18,0);ctx.quadraticCurveTo(0,-5,18,0);ctx.quadraticCurveTo(0,5,-18,0);ctx.fill();
@@ -679,7 +725,7 @@ const draw=t=>{
   for(const p of flora){if(p.i<i0||p.i>i1)continue;const g=grow(p.y);if(g<=0)continue;const y=p.y-oy;
     if(p.t==='edge')circ(p.x,y,p.r*g,p.c);
     else if(p.t==='acai')drawAcai(p,y,t,g);else if(p.t==='buriti')drawBuriti(p,y,t,g);else if(p.t==='tree')drawTree(p,y,t,g)}
-  if(!RM){const cy=oy+VH*.56;if(cy<head-40){let ci=i0;while(ci<i1&&P.Y[ci]<cy)ci++;if(ci>i0&&ci<i1&&P.W[ci]>26)canoe(ci,oy,t)}}
+  if(!RM){const cy=oy+VH*.56;if(cy<head-40){let ci=i0;while(ci<i1&&P.Y[ci]<cy)ci++;if(ci>i0&&ci<i1&&P.W[ci]>20)canoe(ci,oy,t)}}
 };
 
 /* rolagem */
