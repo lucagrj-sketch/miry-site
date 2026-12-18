@@ -33,7 +33,7 @@ h2{font-size:clamp(36px,5.2vw,70px)}
 p{margin:0}
 .wrap{width:min(1240px,100% - 40px);margin-inline:auto;position:relative;z-index:2}
 .logo{display:block;background:currentColor;-webkit-mask:url(img/logo.png) center/contain no-repeat;mask:url(img/logo.png) center/contain no-repeat;aspect-ratio:2400/1302}
-.band{height:26px;background:var(--band-d) 0 0/48px 26px repeat-x;position:relative;z-index:2}
+.band{height:26px;background:var(--band-d) 0 0/48px 26px repeat-x;position:relative;z-index:0}
 .band.run{animation:run 18s linear infinite}
 @keyframes run{to{background-position:-480px 0}}
 .skip{position:absolute;left:12px;top:-60px;z-index:99;background:var(--mata);color:var(--cream);padding:10px 16px;border-radius:999px}
@@ -186,7 +186,7 @@ p{margin:0}
 .rua .ctrl{display:flex;gap:10px}
 .rua .ctrl button{width:52px;height:52px;border-radius:50%;border:2px solid var(--cream);background:none;color:var(--cream);font:700 22px/1 var(--sans);cursor:pointer;transition:transform .25s cubic-bezier(.3,1.6,.5,1),background .2s}
 .rua .ctrl button:hover{background:var(--cream);color:var(--mata);transform:scale(1.06)}
-.strip{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:48px;padding:0 max(20px,calc((100vw - 1240px)/2)) 24px;scrollbar-width:none;cursor:grab;position:relative;z-index:2}
+.strip{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:48px;padding:0 max(20px,calc((100vw - 1240px)/2)) 24px;scrollbar-width:none;cursor:grab;position:relative;z-index:0}
 .strip::-webkit-scrollbar{display:none}
 .strip.drag{cursor:grabbing;scroll-snap-type:none}
 .strip figure{flex:none;margin:0;height:min(64vh,560px);scroll-snap-align:start;border-radius:22px;overflow:hidden}
@@ -274,6 +274,11 @@ p{margin:0}
   .mani .big{font-size:clamp(26px,7.4vw,36px)}
 }
 @media(max-width:380px){.grid8{gap:8px}.card .pic,.card .pic img{height:116px}.card h3{font-size:19px}.card{padding:12px 10px}}
+@media(max-width:899px){
+  .hero .logo,.hero .eyebrow,.hero h1,.hero .lead,.hero .acts,.hstage,.chips{animation:none}
+}
+.hstage:not(.ready) .hp,.hstage:not(.ready) .hp img{transition:none!important}
+.hstage:not(.ready) .jig{animation:none!important}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .mani{height:auto}.mstick{position:relative;height:auto;padding:100px 0}
@@ -496,7 +501,7 @@ const auto=()=>{clearInterval(timer);if(!RM)timer=setInterval(()=>show(cur+1),28
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(+b.dataset.i);auto()}});
 hs.addEventListener('click',e=>{const p=e.target.closest('.hp');if(p){show(+p.dataset.i);auto()}});
 hs.addEventListener('pointerenter',()=>clearInterval(timer));hs.addEventListener('pointerleave',auto);
-show(4);auto();
+show(4);requestAnimationFrame(()=>requestAnimationFrame(()=>hs.classList.add('ready')));auto();
 
 /* sabores */
 $('#grid8').innerHTML=F.map(x=>`<article class="card" style="--bg:${x.bg};--lid:${x.lid}"><div class="pic"><img src="img/cut-${x.k}.webp" alt="Pote de sorvete miry sabor ${x.n}, 473 ml" width="720" height="840" loading="lazy"></div><h3>${x.n}</h3><p>${x.d}</p><div class="meta">Pote 473 ml<em>R$ 68</em></div></article>`).join('');
@@ -615,7 +620,7 @@ const rnd=s=>{const v=Math.sin(s*12.9898)*43758.5453;return v-Math.floor(v)};
 const DEEP=['#0f2f1c','#123620','#163d24','#1a4529'],MID=['#1f5230','#255d35','#2c6a3b','#347640'],LIT=['#3f8445','#4b924c','#5aa154','#6aae5c'];
 const build=()=>{
   W=innerWidth;VH=innerHeight;DPR=Math.min(devicePixelRatio||1,2);
-  cv.width=W*DPR;cv.height=VH*DPR;docH=root.scrollHeight;
+  cv.width=W*DPR;cv.height=VH*DPR;cv.style.height=VH+'px';docH=root.scrollHeight;
   const mob=W<900,m=Math.max(0,(W-1240)/2);
   const side=s=>mob?14:(s==='l'?Math.max(30,m*.5):W-Math.max(30,m*.5));
   const narrow=mob?16:Math.max(30,Math.min(m*.55,120));
@@ -630,7 +635,7 @@ const build=()=>{
       const sx=(si%2)?W-9:9,RW=42;
       if(!pts.length){pts.push([sx,top+10,2]);pts.push([sx,top+130,RW])}
       else{pts.push([W/2,top,RW*1.15]);gaps.push(top);pts.push([sx,top+75,RW])}
-      const n=Math.max(1,Math.round((bot-160-top)/(VH*.5)));
+      const n=Math.max(1,Math.round((bot-160-top)/380));
       for(let k=1;k<=n;k++){const yy=top+75+(bot-75-(top+75))*k/n;pts.push([sx+(si%2?-1:1)*Math.sin(yy/180)*3,yy,RW])}
       si++;prevDark=dk;prevBot=bot;return}
     if(s==='c'){
@@ -792,8 +797,9 @@ const onScroll=()=>{
 };
 addEventListener('scroll',onScroll,{passive:true});
 let rb=0,lastW=innerWidth;const rebuild=()=>{clearTimeout(rb);rb=setTimeout(()=>{if(innerWidth!==lastW){lastW=innerWidth;makeDrips()}build();draw(performance.now())},120)};
-addEventListener('resize',rebuild);
-if(window.ResizeObserver)new ResizeObserver(rebuild).observe(document.body);
+// mudou só a altura (barra do navegador do celular aparecendo ou sumindo): ajusta a tela de desenho e mantém o rio
+addEventListener('resize',()=>{if(innerWidth===lastW&&P){VH=innerHeight;cv.height=VH*DPR;cv.style.height=VH+'px';return}rebuild()});
+let lastDocH=0;if(window.ResizeObserver)new ResizeObserver(()=>{const h=root.scrollHeight;if(Math.abs(h-lastDocH)<2&&innerWidth===lastW)return;lastDocH=h;rebuild()}).observe(document.body);
 addEventListener('load',rebuild);
 build();onScroll();
 const loop=t=>{draw(t);requestAnimationFrame(loop)};
