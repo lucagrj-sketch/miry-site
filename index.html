@@ -260,8 +260,8 @@ p{margin:0}
   .chips{gap:6px}
   .chips button{width:34px;height:34px}
   h2{font-size:clamp(34px,9vw,52px)}
-  .sab,.traco,.rua,.menu{padding:100px 0}
-  .jorn{padding:100px 0 70px}
+  .sab,.traco,.rua,.menu{padding:112px 0}
+  .jorn{padding:112px 0 90px}
   .ch{padding:40px 0;gap:22px}
   .grid8{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:32px}
   .card{padding:14px 12px;border-radius:18px}
@@ -272,7 +272,7 @@ p{margin:0}
   .card .meta{font-size:12px;margin-top:10px;padding-top:8px}
   .card .meta em{font-weight:700;color:var(--ink)}
   .loupe-row{margin-top:56px;gap:20px}
-  .lojas{padding:100px 0 60px;gap:36px}
+  .lojas{padding:112px 0 60px;gap:36px}
   .lojas dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
   .lojas dd{font-size:16px}
   .lojas .acts .btn{flex:1 1 auto;justify-content:center}
@@ -680,9 +680,9 @@ const build=()=>{
     if(mob){ // no celular: o rio corre rente a uma margem e atravessa a tela no vão entre seções, onde não tem texto
       const sx=(si%2)?W-18:18,RW=24;
       if(!pts.length){pts.push([sx,top+10,2]);pts.push([sx,top+130,RW])}
-      else{pts.push([W/2,top,RW*1.15]);gaps.push(top);pts.push([sx,top+75,RW])}
+      else{pts.push([W/2,top-25,RW*1.15]);gaps.push(top-25);pts.push([sx,top+45,RW])}
       const n=Math.max(1,Math.round((bot-160-top)/380));
-      for(let k=1;k<=n;k++){const yy=top+75+(bot-75-(top+75))*k/n;pts.push([sx+(si%2?-1:1)*Math.sin(yy/180)*3,yy,RW])}
+      for(let k=1;k<=n;k++){const yy=top+45+(bot-75-(top+45))*k/n;pts.push([sx+(si%2?-1:1)*Math.sin(yy/180)*3,yy,RW])}
       si++;prevDark=dk;prevBot=bot;return}
     if(s==='c'){
       const jh=sec.querySelector('.jhead');const jt=(jh?jh.getBoundingClientRect().bottom+sy:top+300)+40;
