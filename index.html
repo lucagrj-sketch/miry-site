@@ -522,7 +522,7 @@ const build=()=>{
       const y0=jt+260,n=Math.max(3,Math.round((bot-120-y0)/(VH*.6)));
       for(let k=0;k<=n;k++){const yy=y0+(bot-120-y0)*k/n;const xx=mob?(k%2?W*.12:28):W/2+Math.sin(k*1.4)*W*.01;pts.push([xx,yy,k===n?narrow*1.2:wide])}
     }else if(s==='end'){
-      pts.push([side('l'),top+inT,narrow]);pts.push([W*.42,top+r.height*.5,narrow*1.4]);pts.push([W/2,bot-150,mob?W*.5:W*.3]);
+      pts.push([side('r'),top+inT,narrow]);pts.push([side('r'),top+r.height*.62,narrow*1.2]);pts.push([W/2,bot-150,mob?W*.5:W*.3]);
     }else{
       const x0=side(s);
       if(!pts.length){pts.push([W*.62,top+20,2]);pts.push([W*.7,top+110,narrow*.6])}
