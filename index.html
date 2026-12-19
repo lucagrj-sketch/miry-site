@@ -510,7 +510,7 @@ const show=i=>{cur=(i+8)%8;hps.forEach((el,j)=>{const d=((j-cur+12)%8)-4;el.data
 const auto=()=>{clearInterval(timer);if(!RM)timer=setInterval(()=>show(cur+1),2200)};
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(+b.dataset.i);auto()}});
 hs.addEventListener('click',e=>{const p=e.target.closest('.hp');if(p){show(+p.dataset.i);auto()}});
-hs.addEventListener('pointerenter',()=>clearInterval(timer));hs.addEventListener('pointerleave',auto);
+
 show(4);requestAnimationFrame(()=>requestAnimationFrame(()=>hs.classList.add('ready')));auto();
 
 /* sabores */
