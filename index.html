@@ -105,7 +105,7 @@ p{margin:0}
 @keyframes up{from{opacity:0;transform:translateY(18px)}}
 @media(max-width:900px){.hero .wrap{grid-template-columns:1fr}.hstage{height:50svh;order:-1}.hname{font-size:15vw}}
 
-.drips{display:block;width:100%;height:110px;margin-top:-1px;position:relative;z-index:2}
+.drips{display:block;width:100%;height:110px;margin-top:-2px;position:relative;z-index:2;overflow:visible}
 
 /* manifesto */
 .mani{position:relative;height:220vh;background:var(--mata);color:var(--cream)}
@@ -258,13 +258,13 @@ p{margin:0}
   .hero .lead{font-size:16px}
   .hero .acts .btn{flex:1 1 auto;justify-content:center}
   .chips{display:none}
-  .hstage{height:min(60vh,470px)}
-  .hp{bottom:17%}
-  .shadow{bottom:15%}
+  .hstage{height:min(52vh,410px)}
+  .hp{bottom:15%}
+  .shadow{bottom:13%}
   .hname{top:2%}
-  .mchips{display:flex;justify-content:center;gap:12px;position:absolute;left:0;right:0;z-index:4}
-  .mchips.t{top:calc(2% + 15vw)}
-  .mchips.b{bottom:3%}
+  .mchips{display:flex;justify-content:center;gap:8px;position:absolute;left:0;right:0;z-index:4}
+  .mchips.t{display:none}
+  .mchips.b{bottom:0}
   .mchips button{width:34px;height:34px;border-radius:50%;border:3px solid transparent;background:var(--c);cursor:pointer;box-shadow:inset 0 0 0 3px #ffffff66;transition:transform .25s cubic-bezier(.3,1.6,.5,1),border-color .2s}
   .mchips button[aria-pressed=true]{border-color:var(--ink);transform:scale(1.12)}
   h2{font-size:clamp(34px,9vw,52px)}
@@ -457,7 +457,6 @@ p{margin:0}
 </main>
 
 <footer class="foot" id="lojas" data-dark data-river="end">
-  <div class="band run" aria-hidden="true"></div>
   <div class="wrap lojas">
     <div>
       <p class="eyebrow" style="color:var(--sun)">Nossas lojas</p>
@@ -525,7 +524,7 @@ const chipTop=document.createElement('div'),chipBot=document.createElement('div'
 chipTop.setAttribute('role','group');chipBot.setAttribute('role','group');chipTop.setAttribute('aria-label','Escolher sabor');chipBot.setAttribute('aria-label','Escolher sabor');
 hs.append(chipTop,chipBot);[chipTop,chipBot].forEach(c=>c.addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(+b.dataset.i);auto()}}));
 const placeChips=()=>{const bs=[...document.querySelectorAll('#chips button,.mchips button')].sort((a,b)=>a.dataset.i-b.dataset.i);
-  if(matchMedia('(max-width:899px)').matches){bs.forEach((b,k)=>(k<4?chipTop:chipBot).appendChild(b))}else{bs.forEach(b=>chips.appendChild(b))}};
+  if(matchMedia('(max-width:899px)').matches){bs.forEach(b=>chipBot.appendChild(b))}else{bs.forEach(b=>chips.appendChild(b))}};
 placeChips();matchMedia('(max-width:899px)').addEventListener?.('change',placeChips);
 show(4);requestAnimationFrame(()=>requestAnimationFrame(()=>hs.classList.add('ready')));auto();
 
@@ -537,11 +536,11 @@ const dr=$('#drips');let dps=[];
 const makeDrips=()=>{
   const w=Math.max(320,Math.round(dr.clientWidth||innerWidth)),gap=w<700?92:150;
   dr.setAttribute('viewBox','0 0 '+w+' 110');
-  let d='<path d="M0 0H'+w+'V30C'+(w*.9)+' 44 '+(w*.8)+' 20 '+(w*.7)+' 32S'+(w*.5)+' 46 '+(w*.42)+' 30S'+(w*.2)+' 16 '+(w*.12)+' 33S'+(w*.03)+' 38 0 30Z" style="fill:var(--hbg);transition:fill 1s"/>';
+  let d='<path d="M0 -3H'+w+'V30C'+(w*.9)+' 44 '+(w*.8)+' 20 '+(w*.7)+' 32S'+(w*.5)+' 46 '+(w*.42)+' 30S'+(w*.2)+' 16 '+(w*.12)+' 33S'+(w*.03)+' 38 0 30V-3Z" style="fill:var(--hbg);transition:fill 1s"/>';
   const n=Math.max(3,Math.floor(w/gap));
   for(let k=0;k<n;k++){
     const x=(k+.5)*w/n+(k%2?14:-10),dw=(w<700?11:16)+(k%3)*5,h=22+(k*37%5)*(w<700?8:12);
-    d+='<path class="dp" d="M'+(x-dw)+' 26C'+(x-dw)+' '+(26+h*.55)+' '+(x-dw*.5)+' '+(26+h)+' '+x+' '+(26+h)+'S'+(x+dw)+' '+(26+h*.55)+' '+(x+dw)+' 26Z" style="fill:var(--hbg);transition:fill 1s;transform-box:fill-box;transform-origin:50% 0"/>';
+    d+='<path class="dp" d="M'+(x-dw*1.9)+' 0Q'+(x-dw)+' 6 '+(x-dw)+' 24C'+(x-dw)+' '+(24+h*.55)+' '+(x-dw*.5)+' '+(24+h)+' '+x+' '+(24+h)+'S'+(x+dw)+' '+(24+h*.55)+' '+(x+dw)+' 24Q'+(x+dw)+' 6 '+(x+dw*1.9)+' 0Z" style="fill:var(--hbg);transition:fill 1s;transform-box:fill-box;transform-origin:50% 0"/>';
   }
   dr.innerHTML=d;dps=$$('.dp');
 };
@@ -708,18 +707,19 @@ const build=()=>{
     const dk=sec.hasAttribute('data-dark');if(dk)darkRanges.push([top,bot]);
     // a travessia de um lado para o outro acontece sempre no trecho escuro, longe do texto
     const inT=prevDark===false&&dk?220:70;
-    if(mob){ // no celular: o rio corre rente a uma margem e, entre as seções, atravessa em curvas largas por cima da linha onde o fundo muda de cor
+    if(mob){ // no celular: o rio corre rente a uma margem e, entre as seções, faz uma curva em S suave que deita em cima da linha onde o fundo muda de cor
       const sx=(si%2)?W-18:18,RW=24;let y0;
       if(!pts.length){pts.push([sx,top+10,2]);pts.push([sx,top+130,RW]);y0=top+130}
-      else{const l2r=sx>W/2,m=v=>l2r?W*v:W*(1-v);
-        pts.push([m(.2),top-30,RW*1.15]);pts.push([m(.38),top+2,RW*1.3]);pts.push([m(.62),top-2,RW*1.3]);pts.push([m(.8),top+30,RW*1.15]);
-        gaps.push(top);pts.push([sx,top+190,RW]);y0=top+190}
-      // no rodapé o rio passa por trás da logo grande e sai pelo canto de baixo, à direita
+      else{const x0=pts[pts.length-1][0],ya=pts[pts.length-1][1],yb=top+190,M=44;
+        // x desliza com aceleração suave (vertical nas pontas) e y fica quase parado em cima da linha no meio
+        for(let k=1;k<=M;k++){const u=k/M,e=u*u*(3-2*u),v=2*u-1,yy=top+(v<0?-1:1)*Math.pow(Math.abs(v),5)*(v<0?top-ya:yb-top);pts.push([x0+(sx-x0)*e,yy,RW])}
+        gaps.push(top);y0=yb}
+      // no rodapé o rio passa por trás da logo grande e sai pela direita, lá embaixo
       const gEl=s==='end'?$('#giant'):null,gr=gEl&&gEl.getBoundingClientRect(),gt=gr?gr.top+sy:0,gb=gr?gr.bottom+sy:0;
       const yEnd=gEl?gt-90:bot-190;
       const n=Math.max(1,Math.round((yEnd-y0)/380));
-      for(let k=1;k<=n;k++){const yy=y0+(yEnd-y0)*k/n;pts.push([sx+(si%2?-1:1)*Math.sin(yy/180)*3,yy,RW])}
-      if(gEl){const gc=(gt+gb)/2;pts.push([W*.42,gc,RW*1.2]);pts.push([W*.78,gb-6,RW*1.3]);pts.push([W+70,gb+24,RW*1.4]);mEnd={y0:yEnd,y1:bot}}
+      for(let k=1;k<=n;k++){const yy=y0+(yEnd-y0)*k/n;pts.push([sx,yy,RW])}
+      if(gEl){const gc=(gt+gb)/2;pts.push([W*.42,gc,RW*1.1]);pts.push([W*.78,gb-6,RW*1.2]);pts.push([W+70,gb+24,RW*1.3]);mEnd={y0:yEnd,y1:bot}}
       si++;prevDark=dk;prevBot=bot;return}
     if(s==='c'){
       const jh=sec.querySelector('.jhead');const jt=(jh?jh.getBoundingClientRect().bottom+sy:top+300)+40;
@@ -751,7 +751,13 @@ const build=()=>{
   const l=pts[pts.length-1];X.push(l[0]);Y.push(l[1]);Wd.push(l[2]);
   const N=X.length,NX=new Float32Array(N),NY=new Float32Array(N),S=new Float32Array(N);
   for(let i=0;i<N;i++){const a=Math.max(0,i-2),b=Math.min(N-1,i+2);const dx=X[b]-X[a],dy=Y[b]-Y[a];const L=Math.hypot(dx,dy)||1;NX[i]=-dy/L;NY[i]=dx/L;if(i)S[i]=S[i-1]+Math.hypot(X[i]-X[i-1],Y[i]-Y[i-1])}
-  P={X,Y,W:Wd,NX,NY,S,N};
+  P={X,Y,W:Wd,NX,NY,S,N,cs:-1,ca:null};
+  {const K=new Float32Array(N);for(let i=0;i<N;i++)K[i]=Y[i];
+   const flat=i=>i+6<N&&Math.abs(Y[i+6]-Y[i])<.5*(S[i+6]-S[i]);
+   for(let i=0;i<N;i++){if(!flat(i))continue;let b=i;while(b<N-7&&flat(b))b++;
+     const y0=Math.min(Y[i],Y[b])-130,y1=Math.max(Y[i],Y[b])+130;let a=i;while(a>0&&Y[a]>y0)a--;let c=b;while(c<N-1&&Y[c]<y1)c++;
+     for(let k=a;k<=c;k++)K[k]=y0+(y1-y0)*(S[k]-S[a])/((S[c]-S[a])||1);i=c}
+   for(let i=1;i<N;i++)if(K[i]<K[i-1]+.01)K[i]=K[i-1]+.01;P.K=K}
   const isDark=y=>DARK.some(([a,b])=>y>=a&&y<=b);
   // a mata: camadas de copa, palmeiras de açaí, buritis, árvores altas e cipós
   flora=[];let acc=0,k=0;
@@ -799,9 +805,8 @@ const drawTree=(p,y,t,g)=>{const s=p.s*g,h=34*s;ctx.save();ctx.translate(p.x,y);
   [[-8,-8,7],[6,-12,7]].forEach(([dx,dy,r])=>circ(dx*s+sw,dy*s,r*s,LIT[1]));
   if(p.cipo){ctx.strokeStyle='#2c5a32';ctx.lineWidth=1.2*s;for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo((-10+k*10)*s,6*s);ctx.quadraticCurveTo((-8+k*10)*s+Math.sin(t*.002+k)*3,24*s,(-10+k*10)*s,(30+k*6)*s);ctx.stroke()}}
   ctx.restore()};
-const canoe=(i,oy,t)=>{
-  const mobc=W<900;let x=P.X[i]+Math.sin(t*.0011)*P.W[i]*(mobc?0:.12);if(mobc)x=clamp(x,16,W-16);
-  const y=P.Y[i]-oy,ang=Math.atan2(-P.NX[i],P.NY[i])+Math.sin(t*.0014)*.05,s=mobc?.6:clamp(P.W[i]/130,.6,1.25);
+const canoe=(x0,y0,a0,wd,oy,t)=>{
+  const x=x0+Math.sin(t*.0011)*wd*.1,y=y0-oy,ang=a0+Math.sin(t*.0014)*.05,s=clamp(wd/130,.6,1.25);
   ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.scale(s,s); // a proa (x+) aponta rio abaixo
   // rastro na água
   ctx.strokeStyle='rgba(255,250,235,.45)';ctx.lineWidth=1.6;ctx.lineCap='round';
@@ -865,7 +870,13 @@ const draw=t=>{
   for(const p of flora){if(p.i<i0||p.i>i1)continue;const g=grow(p.y);if(g<=0)continue;const y=p.y-oy;
     if(p.t==='edge')circ(p.x,y,p.r*g,p.c);
     else if(p.t==='acai')drawAcai(p,y,t,g);else if(p.t==='buriti')drawBuriti(p,y,t,g);else if(p.t==='tree')drawTree(p,y,t,g)}
-  if(!RM){const cy=oy+VH*.56;if(cy<head-40){let ci=i0;while(ci<i1&&P.Y[ci]<cy)ci++;if(ci>i0&&ci<i1&&P.W[ci]>20)canoe(ci,oy,t)}}
+  if(!RM&&P.K){const T=Math.min(oy+VH*.56,head-60);const{K,S,N}=P;let lo=0,hi=N-1;while(lo<hi){const m=(lo+hi)>>1;if(K[m]<T)lo=m+1;else hi=m}
+    const j=clamp(lo,1,N-1),u=clamp((T-K[j-1])/((K[j]-K[j-1])||1)),ts=S[j-1]+(S[j]-S[j-1])*u;
+    if(P.cs<0||Math.abs(ts-P.cs)>1500)P.cs=ts;else P.cs+=(ts-P.cs)*.14;
+    const at=sv=>{let a=0,b=N-1;while(a<b){const m=(a+b)>>1;if(S[m]<sv)a=m+1;else b=m}const k=clamp(a,1,N-1),w=(sv-S[k-1])/((S[k]-S[k-1])||1);return[P.X[k-1]+(P.X[k]-P.X[k-1])*w,P.Y[k-1]+(P.Y[k]-P.Y[k-1])*w,P.W[k]]};
+    const[cx,cy,cw]=at(P.cs),[ax,ay]=at(Math.max(0,P.cs-14)),[bx,by]=at(Math.min(S[N-1],P.cs+14));
+    let an=Math.atan2(by-ay,bx-ax),d=Math.atan2(Math.sin(an-P.ca),Math.cos(an-P.ca));P.ca=P.ca===null?an:P.ca+d*.22;
+    if(cw>20&&cy<head-40)canoe(cx,cy,P.ca,cw,oy,t)}
 };
 
 /* rolagem */
