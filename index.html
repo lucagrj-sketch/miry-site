@@ -85,7 +85,7 @@ p{margin:0}
 .hero .lead{max-width:40ch;margin-top:18px;animation:up .8s .5s both}
 .hero .acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px;animation:up .8s .65s both}
 .hstage{position:relative;height:min(70svh,640px);animation:up 1s .2s both}
-.hp{position:absolute;left:50%;bottom:9%;width:min(52%,330px);margin-left:calc(min(52%,330px) / -2);transition:transform .95s cubic-bezier(.3,1.25,.4,1),opacity .7s;transform-origin:50% 100%;cursor:pointer;-webkit-backface-visibility:hidden;backface-visibility:hidden;will-change:transform,opacity}
+.hp{position:absolute;left:50%;bottom:9%;width:min(52%,330px);margin-left:calc(min(52%,330px) / -2);transition:transform .75s cubic-bezier(.22,1,.36,1),opacity .55s ease;transform-origin:50% 100%;cursor:pointer;-webkit-backface-visibility:hidden;backface-visibility:hidden;will-change:transform,opacity}
 .hp img{width:100%;height:auto;filter:drop-shadow(0 30px 30px #3a2a1a40)}
 .hp[data-pos="0"]{transform:translateX(0) scale(1);z-index:3}
 .hp[data-pos="-1"]{transform:translateX(-78%) translateY(-6%) scale(.58);opacity:.9;z-index:2}
@@ -93,7 +93,6 @@ p{margin:0}
 .hp[data-pos="-2"]{transform:translateX(-120%) translateY(-14%) scale(.36);opacity:.45;z-index:1}
 .hp[data-pos="2"]{transform:translateX(120%) translateY(-14%) scale(.36);opacity:.45;z-index:1}
 .hp[data-pos="far"]{transform:translateY(-10%) scale(.2);opacity:0;pointer-events:none}
-.hp[data-pos="0"] .jig{animation:jig .9s cubic-bezier(.3,1.5,.5,1)}
 @keyframes jig{0%{transform:scale(.92,1.08)}55%{transform:scale(1.06,.94)}100%{transform:none}}
 .shadow{position:absolute;left:50%;bottom:7%;width:34%;height:22px;margin-left:-17%;border-radius:50%;background:#3a2a1a;opacity:.18;filter:blur(8px)}
 .hname{position:absolute;left:0;right:0;top:4%;text-align:center;font:800 clamp(54px,8.5vw,128px)/.85 var(--cond);text-transform:uppercase;color:var(--hink,#7E6610);opacity:.9;transition:color .8s;pointer-events:none;white-space:nowrap}
@@ -165,7 +164,7 @@ p{margin:0}
 .traco{background:var(--jenipapo);color:var(--caulim);padding:120px 0}
 .traco .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center}
 .plate{position:relative;aspect-ratio:1;border-radius:50%;background:var(--pbg,var(--caulim));transition:background .8s ease;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 0 0 10px #d9cbb2,0 30px 80px #0008;overflow:hidden}
-.plate svg{width:100%;height:100%;animation:spin 14s linear infinite}
+.plate svg{width:100%;height:100%;animation:spin 24s linear infinite}
 .plate.paused svg{animation-play-state:paused}
 @keyframes spin{to{transform:rotate(360deg)}}
 .motif{margin-top:14px;font:800 15px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase;color:#9fb39f}
@@ -506,8 +505,9 @@ const hs=$('#hstage'),hname=$('#hname'),chips=$('#chips');
 hs.insertAdjacentHTML('beforeend',F.map((x,i)=>`<div class="hp" data-i="${i}"><div class="jig"><img src="img/cut-${x.k}.webp" alt="Pote de sorvete miry sabor ${x.n}" width="720" height="840"></div></div>`).join(''));
 chips.innerHTML=F.map((x,i)=>`<button type="button" style="--c:${x.c}" aria-label="Ver ${x.n}" data-i="${i}"></button>`).join('');
 const hps=$$('.hp');let cur=0,timer=null;
-const show=i=>{cur=(i+8)%8;hps.forEach((el,j)=>{const d=((j-cur+12)%8)-4;el.dataset.pos=Math.abs(d)<=2?d:'far';if(d===0){const g=el.querySelector('.jig');g.style.animation='none';void g.offsetWidth;g.style.animation=''}});const x=F[cur];root.style.setProperty('--hbg',x.bg);root.style.setProperty('--hink',x.lid);hname.textContent=x.n;$$('#chips button').forEach((b,j)=>b.setAttribute('aria-pressed',j===cur))};
-const auto=()=>{clearInterval(timer);if(!RM)timer=setInterval(()=>show(cur+1),2800)};
+const heroEl=$('#topo'),dripEl=$('#drips');
+const show=i=>{cur=(i+8)%8;hps.forEach((el,j)=>{const d=((j-cur+12)%8)-4;el.dataset.pos=Math.abs(d)<=2?d:'far'});const x=F[cur];[heroEl,dripEl].forEach(e=>{e.style.setProperty('--hbg',x.bg);e.style.setProperty('--hink',x.lid)});hname.textContent=x.n;$$('#chips button').forEach((b,j)=>b.setAttribute('aria-pressed',j===cur))};
+const auto=()=>{clearInterval(timer);if(!RM)timer=setInterval(()=>show(cur+1),2200)};
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(+b.dataset.i);auto()}});
 hs.addEventListener('click',e=>{const p=e.target.closest('.hp');if(p){show(+p.dataset.i);auto()}});
 hs.addEventListener('pointerenter',()=>clearInterval(timer));hs.addEventListener('pointerleave',auto);
@@ -584,7 +584,7 @@ const drawIn=()=>{const lns=[...ps.querySelectorAll('.ln')],dts=[...ps.querySele
   lns.forEach(p=>{const l=p.getTotalLength();p.style.strokeDasharray=l;p.style.transition='none';p.style.strokeDashoffset=RM?0:l});
   dts.forEach(d=>{d.style.transition='none';d.style.opacity=RM?1:0});
   if(RM)return;void ps.getBoundingClientRect();
-  lns.forEach((p,i)=>{p.style.transition=`stroke-dashoffset 1.5s cubic-bezier(.6,0,.2,1) ${i*.08}s`;p.style.strokeDashoffset=0});
+  lns.forEach((p,i)=>{p.style.transition=`stroke-dashoffset 1.1s cubic-bezier(.6,0,.2,1) ${i*.05}s`;p.style.strokeDashoffset=0});
   dts.forEach((d,i)=>{d.style.transition=`opacity .3s ${.6+i*.03}s`;d.style.opacity=1})};
 const setDesign=i=>{di=(i+DES.length)%DES.length;const D=DES[di];ps.innerHTML=D.f();plate.style.setProperty('--pbg',D.bg);
   pigBox.innerHTML=D.pg.map((k,j)=>`<span style="--c:${PG[k][1]};animation-delay:${j*.08}s"><i></i>${PG[k][0]}</span>`).join('');
@@ -593,8 +593,8 @@ const fadeOut=cb=>{if(RM)return cb();ps.querySelectorAll('.ln').forEach(p=>{p.st
 setDesign(0);
 let plVis=true;if(window.IntersectionObserver)new IntersectionObserver(es=>{plVis=es[0].isIntersecting;plate.classList.toggle('paused',!plVis)}).observe(plate);
 // a cada volta completa (o giro dura 14 s), troca de motivo
-plate.addEventListener('animationiteration',e=>{if(e.target!==ps)return;fadeOut(()=>setDesign(di+1))});
-plate.addEventListener('click',()=>fadeOut(()=>setDesign(di+1)));
+let plT=0;const plNext=()=>fadeOut(()=>setDesign(di+1));const plAuto=()=>{clearInterval(plT);if(!RM)plT=setInterval(()=>{if(plVis&&!document.hidden)plNext()},4000)};plAuto();
+plate.addEventListener('click',()=>{plNext();plAuto()});
 
 /* lupa */
 const lp=$('#loupe'),lens=$('#lens'),limg=lp.querySelector('img');const Z=2.6;
@@ -630,7 +630,7 @@ const rnd=s=>{const v=Math.sin(s*12.9898)*43758.5453;return v-Math.floor(v)};
 const DEEP=['#0f2f1c','#123620','#163d24','#1a4529'],MID=['#1f5230','#255d35','#2c6a3b','#347640'],LIT=['#3f8445','#4b924c','#5aa154','#6aae5c'];
 /* no celular o rio é um desenho fixo na página (SVG), que rola junto com o conteúdo:
    nada é redesenhado durante a rolagem, então ele não treme nem muda quando a barra do navegador some */
-let RS=null,MP=null;
+let RS=null,MP=null,pool=null;
 const svgNS='http://www.w3.org/2000/svg';
 const buildSvgRiver=(X,Y,Wd,NX,NY,N,flo)=>{
   if(!RS){RS=document.createElementNS(svgNS,'svg');RS.id='rsvg';RS.setAttribute('aria-hidden','true');document.body.appendChild(RS)}
@@ -642,6 +642,7 @@ const buildSvgRiver=(X,Y,Wd,NX,NY,N,flo)=>{
   // mata da margem por baixo
   for(const p of flo){if(p.t==='blob'){s+=`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(p.r)}" fill="${p.c}"/><circle cx="${f(p.x-p.r*.3)}" cy="${f(p.y-p.r*.35)}" r="${f(p.r*.55)}" fill="${p.c2}"/>`}}
   s+=`<polygon points="${band(1,5)}" fill="#4a3a26"/><polygon points="${band(1,0)}" fill="#6e5636"/><polygon points="${band(.7,0)}" fill="#957650"/><polygon points="${band(.3,0)}" fill="rgba(214,214,200,.22)"/>`;
+  if(pool){const e=(k,c)=>`<ellipse cx="${f(pool.x)}" cy="${f(pool.y)}" rx="${f(pool.rx*k)}" ry="${f(pool.ry*k)}" fill="${c}"/>`;s+=e(1.06,'#4a3a26')+e(1,'#6e5636')+e(.8,'#957650')+e(.45,'rgba(214,214,200,.22)')}
   s+=`<path class="rflow" d="${line(-.15)}"/><path class="rflow r2" d="${line(.3)}"/>`;
   for(const p of flo){if(p.t==='edge')s+=`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(p.r)}" fill="${p.c}"/>`}
   // canoa de frente rio abaixo, com quem rema e cesto de frutas
@@ -671,7 +672,7 @@ const build=()=>{
   const side=s=>mob?14:(s==='l'?Math.max(30,m*.5):W-Math.max(30,m*.5));
   const narrow=mob?16:Math.max(30,Math.min(m*.55,120));
   const pts=[],sy=scrollY,darkRanges=[];
-  let prevDark=null,prevBot=0,prevGap=0,si=0;const gaps=[];
+  let prevDark=null,prevBot=0,prevGap=0,si=0;const gaps=[];pool=null;
   $$('[data-river]').forEach(sec=>{
     const r=sec.getBoundingClientRect(),top=r.top+sy,bot=top+r.height,s=sec.dataset.river;
     const dk=sec.hasAttribute('data-dark');if(dk)darkRanges.push([top,bot]);
@@ -680,9 +681,14 @@ const build=()=>{
     if(mob){ // no celular: o rio corre rente a uma margem e atravessa a tela no vão entre seções, onde não tem texto
       const sx=(si%2)?W-18:18,RW=24;
       if(!pts.length){pts.push([sx,top+10,2]);pts.push([sx,top+130,RW])}
-      else{pts.push([W/2,top-25,RW*1.15]);gaps.push(top-25);pts.push([sx,top+45,RW])}
-      const n=Math.max(1,Math.round((bot-160-top)/380));
-      for(let k=1;k<=n;k++){const yy=top+45+(bot-75-(top+45))*k/n;pts.push([sx+(si%2?-1:1)*Math.sin(yy/180)*3,yy,RW])}
+      else{const l2r=sx>W/2,a=l2r?.13:.87,b=l2r?.87:.13;
+        pts.push([W*a,top+5,RW*1.25]);pts.push([W*.5,top-6,RW*1.3]);pts.push([W*b,top+5,RW*1.25]);gaps.push(top);pts.push([sx,top+58,RW])}
+      // no rodapé o rio vai para trás da logo grande e termina num remanso largo
+      const gEl=s==='end'?$('#giant'):null,gr=gEl&&gEl.getBoundingClientRect(),gt=gr?gr.top+sy:0,gb=gr?gr.bottom+sy:0;
+      const yEnd=gEl?gt-70:bot-75;
+      const n=Math.max(1,Math.round((yEnd-top-60)/380));
+      for(let k=1;k<=n;k++){const yy=top+58+(yEnd-(top+58))*k/n;pts.push([sx+(si%2?-1:1)*Math.sin(yy/180)*3,yy,RW])}
+      if(gEl){const gc=(gt+gb)/2;pts.push([W*.5,gc,W*.42]);pool={x:W*.5,y:gc,rx:W*.4,ry:Math.max(50,(gb-gt)*.62)}}
       si++;prevDark=dk;prevBot=bot;return}
     if(s==='c'){
       const jh=sec.querySelector('.jhead');const jt=(jh?jh.getBoundingClientRect().bottom+sy:top+300)+40;
@@ -737,7 +743,7 @@ const build=()=>{
       else if(r2<.13){const[x,y]=px(bank+22*sc);flora.push({t:'buriti',i,x,y,s:sc*(1+r3*.4),sd,ph:r1*6})}
       else if(r2<.165){const[x,y]=px(bank+30*sc);flora.push({t:'tree',i,x,y,s:sc*(1+r3*.6),sd,ph:r1*6,cipo:r4<.5})}
     }}
-  if(mob){const lim=40;flora=flora.filter(p=>{const r=p.r||(p.t==='tree'?30*p.s:20*p.s);return p.x+r<lim||p.x-r>W-lim||gaps.some(g=>Math.abs(p.y-g)<55)})}
+  if(mob){gaps.forEach((g,j)=>{for(let q=0;q<10;q++){const side=q%2,x=side?W-6-rnd(j*9+q)*40:6+rnd(j*7+q)*40;flora.push({t:'edge',i:0,x,y:g+(rnd(j+q*3)-.5)*14,r:5+rnd(q*5+j)*6,c:LIT[q%4]})}});const lim=40;flora=flora.filter(p=>{const r=p.r||(p.t==='tree'?30*p.s:20*p.s);return p.x+r<lim||p.x-r>W-lim||gaps.some(g=>Math.abs(p.y-g)<55)})}
   const ord={far:0,blob:1,tree:2,buriti:3,acai:4,edge:5};flora.sort((a,b)=>ord[a.t]-ord[b.t]);
   if(mob){buildSvgRiver(X,Y,Wd,NX,NY,N,flora);P=null;flora=[];cv.style.display='none'}else{dropSvgRiver();cv.style.display=''}
 };
