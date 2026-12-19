@@ -8,7 +8,16 @@
 <meta name="theme-color" content="#173A26">
 <meta property="og:title" content="Miry, sorveteria de frutas da Amazônia">
 <meta property="og:description" content="Oito sabores da Amazônia o ano inteiro. Venha provar na loja.">
-<meta property="og:image" content="img/prancha.jpg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lucagrj-sketch.github.io/miry-site/">
+<meta property="og:site_name" content="Miry">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:image" content="https://lucagrj-sketch.github.io/miry-site/img/prancha.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="894">
+<meta property="og:image:alt" content="Os oito potes de sorvete da Miry, um de cada sabor da Amazônia">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://lucagrj-sketch.github.io/miry-site/">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -129,7 +138,7 @@ p{margin:0}
 .card h3{font:800 30px/1 var(--cond);text-transform:uppercase;color:var(--lid);letter-spacing:.01em}
 .card p{margin-top:8px;font-size:15px;line-height:1.45;color:#3d2c22;flex:1}
 .card .meta{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:2px dotted #2a1a1226;font-size:14px;font-weight:700}
-.card .meta em{font-style:normal;font-weight:500;color:#6a5a4a}
+.card .meta em{font-style:normal;font-weight:600;color:#4f4034}
 .yr{margin-top:26px;display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;background:var(--mata);color:var(--cream);font-weight:700;font-size:15px}
 .yr i{width:10px;height:10px;border-radius:50%;background:var(--sun)}
 @media(max-width:1000px){.grid8{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -152,6 +161,13 @@ p{margin:0}
 .steps{display:grid;gap:12px}
 .steps div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start;padding:18px 20px;border-radius:18px;background:#173324;border:1px solid #ffffff1f;transition:transform .3s cubic-bezier(.3,1.5,.5,1),background .3s}
 .steps div:hover{transform:translateX(6px);background:#1d3d2b}
+.steps div{transition:transform .5s cubic-bezier(.3,1.5,.5,1),background .5s,border-color .5s,box-shadow .5s}
+.steps svg{transition:transform .5s cubic-bezier(.3,1.6,.5,1),filter .5s;filter:saturate(.35) brightness(.8)}
+.steps b{transition:color .4s}
+.steps div.lit{background:#1f4a30;border-color:#F3C64099;box-shadow:0 0 0 1px #F3C64055,0 14px 34px #0006;transform:translateX(6px)}
+.steps div.lit svg{transform:scale(1.15) rotate(-6deg);filter:none}
+.steps div.lit b{color:var(--sun)}
+@media(max-width:899px){.steps div.lit{transform:none}}
 .steps svg{width:44px;height:44px}
 .steps b{display:block;font:800 21px/1.1 var(--cond);text-transform:uppercase;letter-spacing:.02em}
 .steps span{display:block;margin-top:4px;color:#cfe0d2;font-size:15px}
@@ -208,7 +224,7 @@ p{margin:0}
 .cols h3{font:800 18px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase;color:var(--urucum);margin-bottom:8px}
 .cols ul{list-style:none;margin:0;padding:0}
 .cols li{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:2px dotted #2a1a1233;font-weight:600}
-.cols li em{font-style:normal;color:#7a6a5a;font-weight:500;white-space:nowrap}
+.cols li em{font-style:normal;color:#5a4a3c;font-weight:500;white-space:nowrap}
 .menu .note{margin-top:20px;font-size:14px;color:#6a5a4a}
 .menu .pic{border-radius:22px;overflow:hidden;aspect-ratio:4/5}
 .menu .pic img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
@@ -379,7 +395,7 @@ p{margin:0}
       <p>Boa parte das frutas da miry nasce perto da água. O <b>camu-camu</b> cresce na beira de rios, lagos e igarapés, em áreas que alagam. O <b>buriti</b> vive em várzea e brejo: onde ele aparece, tem água por perto.</p>
       <p>Na cheia, o rio entra na mata. Na seca, devolve a terra. É desse lugar que vem o sabor.</p>
     </div>
-    <div class="b ph"><img src="img/outdoor.jpg" alt="Outdoor da miry na beira de um rio, com raízes na margem e a frase azedinho da mata" width="1400" height="933" loading="lazy"></div>
+    <div class="b ph"><img src="img/outdoor.webp" alt="Outdoor da miry na beira de um rio, com raízes na margem e a frase azedinho da mata" width="1400" height="933" loading="lazy"></div>
   </div>
 
   <div class="wrap ch">
@@ -451,7 +467,7 @@ p{margin:0}
       </div>
       <p class="note">Os oito sabores estão em todas as opções. Na caixa, você escolhe os quatro sabores.</p>
     </div>
-    <div class="pic"><img src="img/caixa.jpg" alt="Caixa de papelão kraft aberta com quatro potes da miry" width="1120" height="1400" loading="lazy"></div>
+    <div class="pic"><img src="img/caixa.webp" alt="Caixa de papelão kraft aberta com quatro potes da miry" width="1120" height="1400" loading="lazy"></div>
   </div>
 </section>
 </main>
@@ -622,7 +638,7 @@ lp.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')lp.classList.remo
 /* galeria */
 const G=[['carrinho','Carrinho de sorvete de bicicleta com toldo listrado e a marca miry',1400,1200],['ecobags','Duas ecobags da miry, uma verde e uma creme',1100,1375],['camisa','Pessoa de costas usando camiseta creme com a marca miry',1100,1375],['poster','Pôster com balões em forma de frutas sobre a floresta, em moldura de cerâmica',933,1400],['bone','Boné cinza com a marca miry sobre uma prateleira de madeira',1100,1375],['copo','Copo de papel com três bolas de sorvete rosa',1100,1375]];
 const strip=$('#strip');
-strip.innerHTML=G.map(([k,a,w,h])=>`<figure><img src="img/${k}.jpg" alt="${a}" width="${w}" height="${h}" loading="lazy"></figure>`).join('');
+strip.innerHTML=G.map(([k,a,w,h])=>`<figure><img src="img/${k}.webp" alt="${a}" width="${w}" height="${h}" loading="lazy"></figure>`).join('');
 const step=n=>{const f=strip.querySelector('figure'),g=parseFloat(getComputedStyle(strip).columnGap)||20;strip.scrollBy({left:n*(f.offsetWidth+g),behavior:'smooth'})};
 $('#prev').addEventListener('click',()=>step(-1));$('#next').addEventListener('click',()=>step(1));
 strip.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
@@ -692,10 +708,14 @@ const moveCanoe=(snap)=>{if(!MP)return;const{K,S,N}=MP;const T=scrollY+innerHeig
   if(snap||MP.cs<0||Math.abs(ts-MP.cs)>1500)MP.cs=ts;else MP.cs+=(ts-MP.cs)*.16;
   const[x,y]=atS(MP.cs),[x2,y2]=atS(Math.min(S[N-1],MP.cs+12)),[x1,y1]=atS(Math.max(0,MP.cs-12));
   let a=Math.atan2(y2-y1,x2-x1)*180/Math.PI,d=((a-MP.ca+540)%360)-180;MP.ca+=snap?d:d*.25;
-  MP.g.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${MP.ca.toFixed(1)}) scale(.62)`)};
+  MP.g.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${MP.ca.toFixed(1)}) scale(.62)`);litSteps(y)};
+// as etapas de "Do pé ao pote" acendem quando a canoa passa por elas
+const stepEls=[...document.querySelectorAll('.steps > div')];let stepY=[];
+const measureSteps=()=>{stepY=stepEls.map(e=>{const r=e.getBoundingClientRect();return r.top+scrollY+r.height*.5})};
+const litSteps=y=>{if(!stepY.length)return;stepEls.forEach((e,k)=>{const on=y>=stepY[k];if(e._on!==on){e._on=on;e.classList.toggle('lit',on)}})};
 const dropSvgRiver=()=>{if(RS)RS.style.display='none';MP=null};
 const build=()=>{
-  W=innerWidth<900?(root.clientWidth||innerWidth):innerWidth;VH=innerHeight;DPR=Math.min(devicePixelRatio||1,2);
+  W=innerWidth<900?(root.clientWidth||innerWidth):innerWidth;VH=innerHeight;measureSteps();DPR=Math.min(devicePixelRatio||1,2);
   cv.width=W*DPR;cv.height=VH*DPR;cv.style.height=VH+'px';docH=root.scrollHeight;
   const mob=W<900,m=Math.max(0,(W-1240)/2);
   const side=s=>mob?14:(s==='l'?Math.max(30,m*.5):W-Math.max(30,m*.5));
@@ -876,7 +896,7 @@ const draw=t=>{
     const at=sv=>{let a=0,b=N-1;while(a<b){const m=(a+b)>>1;if(S[m]<sv)a=m+1;else b=m}const k=clamp(a,1,N-1),w=(sv-S[k-1])/((S[k]-S[k-1])||1);return[P.X[k-1]+(P.X[k]-P.X[k-1])*w,P.Y[k-1]+(P.Y[k]-P.Y[k-1])*w,P.W[k]]};
     const[cx,cy,cw]=at(P.cs),[ax,ay]=at(Math.max(0,P.cs-14)),[bx,by]=at(Math.min(S[N-1],P.cs+14));
     let an=Math.atan2(by-ay,bx-ax),d=Math.atan2(Math.sin(an-P.ca),Math.cos(an-P.ca));P.ca=P.ca===null?an:P.ca+d*.22;
-    if(cw>20&&cy<head-40)canoe(cx,cy,P.ca,cw,oy,t)}
+    if(cw>20&&cy<head-40)canoe(cx,cy,P.ca,cw,oy,t);litSteps(cy)}
 };
 
 /* rolagem */
