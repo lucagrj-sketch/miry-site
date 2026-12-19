@@ -634,7 +634,7 @@ let RS=null,MP=null,pool=null;
 const svgNS='http://www.w3.org/2000/svg';
 const buildSvgRiver=(X,Y,Wd,NX,NY,N,flo)=>{
   if(!RS){RS=document.createElementNS(svgNS,'svg');RS.id='rsvg';RS.setAttribute('aria-hidden','true');document.body.appendChild(RS)}
-  const H=Math.ceil(root.scrollHeight);RS.setAttribute('viewBox','0 0 '+W+' '+H);RS.style.height=H+'px';RS.style.display='block';
+  const H=Math.ceil(root.scrollHeight);RS.setAttribute('viewBox','0 0 '+W+' '+H);RS.setAttribute('preserveAspectRatio','none');RS.style.width=W+'px';RS.style.height=H+'px';RS.style.display='block';
   const f=v=>v.toFixed(1);
   const band=(k,add)=>{const L=[],R=[];for(let i=0;i<N;i+=2){const h=Wd[i]/2*k+add*Math.min(1,Wd[i]/12);L.push(f(X[i]+NX[i]*h)+','+f(Y[i]+NY[i]*h));R.push(f(X[i]-NX[i]*h)+','+f(Y[i]-NY[i]*h))}return L.concat(R.reverse()).join(' ')};
   const line=k=>{let d='';for(let i=0;i<N;i+=2){const h=Wd[i]/2*k;d+=(i?'L':'M')+f(X[i]+NX[i]*h)+' '+f(Y[i]+NY[i]*h)}return d};
@@ -666,7 +666,7 @@ const moveCanoe=()=>{if(!MP)return;const target=scrollY+innerHeight*.6;let lo=0,
   MP.g.setAttribute('transform',`translate(${MP.X[i].toFixed(1)} ${MP.Y[i].toFixed(1)}) rotate(${ang.toFixed(1)}) scale(.62)`)};
 const dropSvgRiver=()=>{if(RS)RS.style.display='none';MP=null};
 const build=()=>{
-  W=innerWidth;VH=innerHeight;DPR=Math.min(devicePixelRatio||1,2);
+  W=innerWidth<900?(root.clientWidth||innerWidth):innerWidth;VH=innerHeight;DPR=Math.min(devicePixelRatio||1,2);
   cv.width=W*DPR;cv.height=VH*DPR;cv.style.height=VH+'px';docH=root.scrollHeight;
   const mob=W<900,m=Math.max(0,(W-1240)/2);
   const side=s=>mob?14:(s==='l'?Math.max(30,m*.5):W-Math.max(30,m*.5));
