@@ -98,7 +98,8 @@ p{margin:0}
 .hname{position:absolute;left:0;right:0;top:4%;text-align:center;font:800 clamp(54px,8.5vw,128px)/.85 var(--cond);text-transform:uppercase;color:var(--hink,#7E6610);opacity:.9;transition:color .8s;pointer-events:none;white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;animation:up .8s .8s both}
 .chips button{width:44px;height:44px;border-radius:50%;border:3px solid transparent;background:var(--c);cursor:pointer;transition:transform .25s cubic-bezier(.3,1.6,.5,1),border-color .2s;box-shadow:inset 0 0 0 3px #ffffff66}
-.chips button:hover{transform:scale(1.1)}
+.chips button:hover,.mchips button:hover{transform:scale(1.1)}
+.mchips{display:none}
 .chips button[aria-pressed=true]{border-color:var(--ink)}
 @keyframes drop{0%{opacity:0;transform:translateY(-60px) scale(.9,1.15)}60%{opacity:1;transform:translateY(0) scale(1.1,.88)}80%{transform:scale(.97,1.04)}100%{transform:none}}
 @keyframes up{from{opacity:0;transform:translateY(18px)}}
@@ -256,8 +257,16 @@ p{margin:0}
   .hero h1{font-size:clamp(32px,8.6vw,40px)}
   .hero .lead{font-size:16px}
   .hero .acts .btn{flex:1 1 auto;justify-content:center}
-  .chips{gap:6px}
-  .chips button{width:34px;height:34px}
+  .chips{display:none}
+  .hstage{height:min(60vh,470px)}
+  .hp{bottom:17%}
+  .shadow{bottom:15%}
+  .hname{top:2%}
+  .mchips{display:flex;justify-content:center;gap:12px;position:absolute;left:0;right:0;z-index:4}
+  .mchips.t{top:calc(2% + 15vw)}
+  .mchips.b{bottom:3%}
+  .mchips button{width:34px;height:34px;border-radius:50%;border:3px solid transparent;background:var(--c);cursor:pointer;box-shadow:inset 0 0 0 3px #ffffff66;transition:transform .25s cubic-bezier(.3,1.6,.5,1),border-color .2s}
+  .mchips button[aria-pressed=true]{border-color:var(--ink);transform:scale(1.12)}
   h2{font-size:clamp(34px,9vw,52px)}
   .sab,.traco,.rua,.menu{padding:112px 0}
   .jorn{padding:112px 0 90px}
@@ -506,11 +515,18 @@ hs.insertAdjacentHTML('beforeend',F.map((x,i)=>`<div class="hp" data-i="${i}"><d
 chips.innerHTML=F.map((x,i)=>`<button type="button" style="--c:${x.c}" aria-label="Ver ${x.n}" data-i="${i}"></button>`).join('');
 const hps=$$('.hp');let cur=0,timer=null;
 const heroEl=$('#topo'),dripEl=$('#drips');
-const show=i=>{cur=(i+8)%8;hps.forEach((el,j)=>{const d=((j-cur+12)%8)-4;el.dataset.pos=Math.abs(d)<=2?d:'far'});const x=F[cur];[heroEl,dripEl].forEach(e=>{e.style.setProperty('--hbg',x.bg);e.style.setProperty('--hink',x.lid)});hname.textContent=x.n;$$('#chips button').forEach((b,j)=>b.setAttribute('aria-pressed',j===cur))};
+const show=i=>{cur=(i+8)%8;hps.forEach((el,j)=>{const d=((j-cur+12)%8)-4;el.dataset.pos=Math.abs(d)<=2?d:'far'});const x=F[cur];[heroEl,dripEl].forEach(e=>{e.style.setProperty('--hbg',x.bg);e.style.setProperty('--hink',x.lid)});hname.textContent=x.n;document.querySelectorAll('#chips button,.mchips button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===cur))};
 const auto=()=>{clearInterval(timer);if(!RM)timer=setInterval(()=>show(cur+1),2200)};
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(+b.dataset.i);auto()}});
 hs.addEventListener('click',e=>{const p=e.target.closest('.hp');if(p){show(+p.dataset.i);auto()}});
 
+// no celular as bolinhas vão para perto do pote: 4 em cima e 4 embaixo
+const chipTop=document.createElement('div'),chipBot=document.createElement('div');chipTop.className='mchips t';chipBot.className='mchips b';
+chipTop.setAttribute('role','group');chipBot.setAttribute('role','group');chipTop.setAttribute('aria-label','Escolher sabor');chipBot.setAttribute('aria-label','Escolher sabor');
+hs.append(chipTop,chipBot);[chipTop,chipBot].forEach(c=>c.addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(+b.dataset.i);auto()}}));
+const placeChips=()=>{const bs=[...document.querySelectorAll('#chips button,.mchips button')].sort((a,b)=>a.dataset.i-b.dataset.i);
+  if(matchMedia('(max-width:899px)').matches){bs.forEach((b,k)=>(k<4?chipTop:chipBot).appendChild(b))}else{bs.forEach(b=>chips.appendChild(b))}};
+placeChips();matchMedia('(max-width:899px)').addEventListener?.('change',placeChips);
 show(4);requestAnimationFrame(()=>requestAnimationFrame(()=>hs.classList.add('ready')));auto();
 
 /* sabores */
@@ -630,23 +646,27 @@ const rnd=s=>{const v=Math.sin(s*12.9898)*43758.5453;return v-Math.floor(v)};
 const DEEP=['#0f2f1c','#123620','#163d24','#1a4529'],MID=['#1f5230','#255d35','#2c6a3b','#347640'],LIT=['#3f8445','#4b924c','#5aa154','#6aae5c'];
 /* no celular o rio é um desenho fixo na página (SVG), que rola junto com o conteúdo:
    nada é redesenhado durante a rolagem, então ele não treme nem muda quando a barra do navegador some */
-let RS=null,MP=null,pool=null;
+let RS=null,MP=null,mEnd=null;
 const svgNS='http://www.w3.org/2000/svg';
-const buildSvgRiver=(X,Y,Wd,NX,NY,N,flo)=>{
+const buildSvgRiver=(X,Y,Wd,NX,NY,N,flo,gapsY)=>{
   if(!RS){RS=document.createElementNS(svgNS,'svg');RS.id='rsvg';RS.setAttribute('aria-hidden','true');document.body.appendChild(RS)}
   const H=Math.ceil(root.scrollHeight);RS.setAttribute('viewBox','0 0 '+W+' '+H);RS.setAttribute('preserveAspectRatio','none');RS.style.width=W+'px';RS.style.height=H+'px';RS.style.display='block';
   const f=v=>v.toFixed(1);
   const band=(k,add)=>{const L=[],R=[];for(let i=0;i<N;i+=2){const h=Wd[i]/2*k+add*Math.min(1,Wd[i]/12);L.push(f(X[i]+NX[i]*h)+','+f(Y[i]+NY[i]*h));R.push(f(X[i]-NX[i]*h)+','+f(Y[i]-NY[i]*h))}return L.concat(R.reverse()).join(' ')};
   const line=k=>{let d='';for(let i=0;i<N;i+=2){const h=Wd[i]/2*k;d+=(i?'L':'M')+f(X[i]+NX[i]*h)+' '+f(Y[i]+NY[i]*h)}return d};
+  // comprimento ao longo do rio
+  const S=new Float32Array(N);for(let i=1;i<N;i++)S[i]=S[i-1]+Math.hypot(X[i]-X[i-1],Y[i]-Y[i-1]);
+  // mata sobre a linha onde a cor do fundo muda, nos trechos que o rio não cobre
+  const near=(x,y,pad)=>{let lo=0,hi=N-1;while(lo<hi){const m=(lo+hi)>>1;if(Y[m]<y-90)lo=m+1;else hi=m}for(let i=lo;i<N&&Y[i]<y+90;i++){if(Math.hypot(X[i]-x,Y[i]-y)<Wd[i]/2+pad)return true}return false};
+  const bush=[];gapsY.forEach((g,j)=>{for(let x=-4;x<=W+4;x+=8){if(near(x,g,6))continue;const r=6+rnd(j*31+x)*6;bush.push([x+(rnd(x+j)-.5)*4,g+(rnd(x*3+j)-.5)*8,r,LIT[Math.floor(rnd(x+j*7)*4)],MID[Math.floor(rnd(x*2+j)*4)]])}});
   let s='';
-  // mata da margem por baixo
   for(const p of flo){if(p.t==='blob'){s+=`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(p.r)}" fill="${p.c}"/><circle cx="${f(p.x-p.r*.3)}" cy="${f(p.y-p.r*.35)}" r="${f(p.r*.55)}" fill="${p.c2}"/>`}}
+  for(const b of bush)s+=`<circle cx="${f(b[0])}" cy="${f(b[1]+3)}" r="${f(b[2]+2)}" fill="${b[4]}"/>`;
   s+=`<polygon points="${band(1,5)}" fill="#4a3a26"/><polygon points="${band(1,0)}" fill="#6e5636"/><polygon points="${band(.7,0)}" fill="#957650"/><polygon points="${band(.3,0)}" fill="rgba(214,214,200,.22)"/>`;
-  if(pool){const e=(k,c)=>`<ellipse cx="${f(pool.x)}" cy="${f(pool.y)}" rx="${f(pool.rx*k)}" ry="${f(pool.ry*k)}" fill="${c}"/>`;s+=e(1.06,'#4a3a26')+e(1,'#6e5636')+e(.8,'#957650')+e(.45,'rgba(214,214,200,.22)')}
   s+=`<path class="rflow" d="${line(-.15)}"/><path class="rflow r2" d="${line(.3)}"/>`;
   for(const p of flo){if(p.t==='edge')s+=`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(p.r)}" fill="${p.c}"/>`}
-  // canoa de frente rio abaixo, com quem rema e cesto de frutas
-  s+=`<g id="mcanoe"><g class="cb">
+  for(const b of bush)s+=`<circle cx="${f(b[0])}" cy="${f(b[1])}" r="${f(b[2])}" fill="${b[3]}"/>`;
+  s+=`<g id="mcanoe"><g>
     <ellipse cx="2" cy="3" rx="31" ry="8" fill="rgba(0,0,0,.22)"/>
     <path d="M-31 0C-20-10 18-10 32 0C18 10-20 10-31 0Z" fill="#5a3418"/>
     <path d="M-25 0C-16-6.5 14-6.5 26 0C14 6.5-16 6.5-25 0Z" fill="#9a6a38"/>
@@ -655,15 +675,25 @@ const buildSvgRiver=(X,Y,Wd,NX,NY,N,flo)=>{
       <animateTransform attributeName="transform" type="rotate" values="35 -4 0;-40 -4 0;35 -4 0" dur="1.4s" repeatCount="indefinite"/></g>
     <ellipse cx="-4" cy="0" rx="4.5" ry="6.8" fill="#F2862E"/><circle cx="-2.5" cy="0" r="3.6" fill="#2a1a12"/>
   </g></g>`;
-  RS.innerHTML=s;MP={X,Y,NX,NY,N,g:RS.querySelector('#mcanoe')};lastCi=-1;moveCanoe();
+  RS.innerHTML=s;
+  // chave de rolagem: segue a altura do rio, mas nas travessias e no fim é repartida pelo comprimento,
+  // para a canoa atravessar a tela andando pelo meio do rio (sem pular de um lado para o outro)
+  const K=new Float32Array(N);for(let i=0;i<N;i++)K[i]=Y[i];
+  const spread=(y0,y1)=>{let a=0;while(a<N-1&&Y[a]<y0)a++;let b=a;while(b<N-1&&Y[b]<y1)b++;if(b<=a)return;for(let i=a;i<=b;i++)K[i]=y0+(y1-y0)*(S[i]-S[a])/((S[b]-S[a])||1)};
+  gapsY.forEach(g=>spread(g-190,g+190));
+  if(mEnd)spread(mEnd.y0,mEnd.y1);
+  for(let i=1;i<N;i++)if(K[i]<K[i-1]+.01)K[i]=K[i-1]+.01;
+  MP={X,Y,S,K,N,g:RS.querySelector('#mcanoe'),cs:-1,ca:90};moveCanoe(true);
 };
-// a canoa fica sempre sobre a linha do meio do rio; só a posição ao longo do rio acompanha a rolagem
-let lastCi=-1;
-const moveCanoe=()=>{if(!MP)return;const target=scrollY+innerHeight*.6;let lo=0,hi=MP.N-1;
-  while(lo<hi){const m=(lo+hi)>>1;if(MP.Y[m]<target)lo=m+1;else hi=m}
-  const i=clamp(lo,2,MP.N-3);if(i===lastCi)return;lastCi=i;
-  const ang=Math.atan2(MP.Y[i+2]-MP.Y[i-2],MP.X[i+2]-MP.X[i-2])*180/Math.PI;
-  MP.g.setAttribute('transform',`translate(${MP.X[i].toFixed(1)} ${MP.Y[i].toFixed(1)}) rotate(${ang.toFixed(1)}) scale(.62)`)};
+// a canoa desliza pelo meio do rio; a rolagem só diz até onde ela deve ir
+const atS=s=>{const{S,X,Y,N}=MP;let lo=0,hi=N-1;while(lo<hi){const m=(lo+hi)>>1;if(S[m]<s)lo=m+1;else hi=m}const i=clamp(lo,1,N-1),u=(s-S[i-1])/((S[i]-S[i-1])||1);return[X[i-1]+(X[i]-X[i-1])*u,Y[i-1]+(Y[i]-Y[i-1])*u]};
+const moveCanoe=(snap)=>{if(!MP)return;const{K,S,N}=MP;const T=scrollY+innerHeight*.58;
+  let lo=0,hi=N-1;while(lo<hi){const m=(lo+hi)>>1;if(K[m]<T)lo=m+1;else hi=m}
+  const i=clamp(lo,1,N-1),u=clamp((T-K[i-1])/((K[i]-K[i-1])||1)),ts=clamp(S[i-1]+(S[i]-S[i-1])*u,0,S[N-1]-1);
+  if(snap||MP.cs<0||Math.abs(ts-MP.cs)>1500)MP.cs=ts;else MP.cs+=(ts-MP.cs)*.16;
+  const[x,y]=atS(MP.cs),[x2,y2]=atS(Math.min(S[N-1],MP.cs+12)),[x1,y1]=atS(Math.max(0,MP.cs-12));
+  let a=Math.atan2(y2-y1,x2-x1)*180/Math.PI,d=((a-MP.ca+540)%360)-180;MP.ca+=snap?d:d*.25;
+  MP.g.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${MP.ca.toFixed(1)}) scale(.62)`)};
 const dropSvgRiver=()=>{if(RS)RS.style.display='none';MP=null};
 const build=()=>{
   W=innerWidth<900?(root.clientWidth||innerWidth):innerWidth;VH=innerHeight;DPR=Math.min(devicePixelRatio||1,2);
@@ -672,23 +702,24 @@ const build=()=>{
   const side=s=>mob?14:(s==='l'?Math.max(30,m*.5):W-Math.max(30,m*.5));
   const narrow=mob?16:Math.max(30,Math.min(m*.55,120));
   const pts=[],sy=scrollY,darkRanges=[];
-  let prevDark=null,prevBot=0,prevGap=0,si=0;const gaps=[];pool=null;
+  let prevDark=null,prevBot=0,prevGap=0,si=0;const gaps=[];mEnd=null;
   $$('[data-river]').forEach(sec=>{
     const r=sec.getBoundingClientRect(),top=r.top+sy,bot=top+r.height,s=sec.dataset.river;
     const dk=sec.hasAttribute('data-dark');if(dk)darkRanges.push([top,bot]);
     // a travessia de um lado para o outro acontece sempre no trecho escuro, longe do texto
     const inT=prevDark===false&&dk?220:70;
-    if(mob){ // no celular: o rio corre rente a uma margem e atravessa a tela no vão entre seções, onde não tem texto
-      const sx=(si%2)?W-18:18,RW=24;
-      if(!pts.length){pts.push([sx,top+10,2]);pts.push([sx,top+130,RW])}
-      else{const l2r=sx>W/2,a=l2r?.13:.87,b=l2r?.87:.13;
-        pts.push([W*a,top+5,RW*1.25]);pts.push([W*.5,top-6,RW*1.3]);pts.push([W*b,top+5,RW*1.25]);gaps.push(top);pts.push([sx,top+58,RW])}
-      // no rodapé o rio vai para trás da logo grande e termina num remanso largo
+    if(mob){ // no celular: o rio corre rente a uma margem e, entre as seções, atravessa em curvas largas por cima da linha onde o fundo muda de cor
+      const sx=(si%2)?W-18:18,RW=24;let y0;
+      if(!pts.length){pts.push([sx,top+10,2]);pts.push([sx,top+130,RW]);y0=top+130}
+      else{const l2r=sx>W/2,m=v=>l2r?W*v:W*(1-v);
+        pts.push([m(.2),top-30,RW*1.15]);pts.push([m(.38),top+2,RW*1.3]);pts.push([m(.62),top-2,RW*1.3]);pts.push([m(.8),top+30,RW*1.15]);
+        gaps.push(top);pts.push([sx,top+190,RW]);y0=top+190}
+      // no rodapé o rio passa por trás da logo grande e sai pelo canto de baixo, à direita
       const gEl=s==='end'?$('#giant'):null,gr=gEl&&gEl.getBoundingClientRect(),gt=gr?gr.top+sy:0,gb=gr?gr.bottom+sy:0;
-      const yEnd=gEl?gt-70:bot-75;
-      const n=Math.max(1,Math.round((yEnd-top-60)/380));
-      for(let k=1;k<=n;k++){const yy=top+58+(yEnd-(top+58))*k/n;pts.push([sx+(si%2?-1:1)*Math.sin(yy/180)*3,yy,RW])}
-      if(gEl){const gc=(gt+gb)/2;pts.push([W*.5,gc,W*.42]);pool={x:W*.5,y:gc,rx:W*.4,ry:Math.max(50,(gb-gt)*.62)}}
+      const yEnd=gEl?gt-90:bot-190;
+      const n=Math.max(1,Math.round((yEnd-y0)/380));
+      for(let k=1;k<=n;k++){const yy=y0+(yEnd-y0)*k/n;pts.push([sx+(si%2?-1:1)*Math.sin(yy/180)*3,yy,RW])}
+      if(gEl){const gc=(gt+gb)/2;pts.push([W*.42,gc,RW*1.2]);pts.push([W*.78,gb-6,RW*1.3]);pts.push([W+70,gb+24,RW*1.4]);mEnd={y0:yEnd,y1:bot}}
       si++;prevDark=dk;prevBot=bot;return}
     if(s==='c'){
       const jh=sec.querySelector('.jhead');const jt=(jh?jh.getBoundingClientRect().bottom+sy:top+300)+40;
@@ -743,9 +774,9 @@ const build=()=>{
       else if(r2<.13){const[x,y]=px(bank+22*sc);flora.push({t:'buriti',i,x,y,s:sc*(1+r3*.4),sd,ph:r1*6})}
       else if(r2<.165){const[x,y]=px(bank+30*sc);flora.push({t:'tree',i,x,y,s:sc*(1+r3*.6),sd,ph:r1*6,cipo:r4<.5})}
     }}
-  if(mob){gaps.forEach((g,j)=>{for(let q=0;q<10;q++){const side=q%2,x=side?W-6-rnd(j*9+q)*40:6+rnd(j*7+q)*40;flora.push({t:'edge',i:0,x,y:g+(rnd(j+q*3)-.5)*14,r:5+rnd(q*5+j)*6,c:LIT[q%4]})}});const lim=40;flora=flora.filter(p=>{const r=p.r||(p.t==='tree'?30*p.s:20*p.s);return p.x+r<lim||p.x-r>W-lim||gaps.some(g=>Math.abs(p.y-g)<55)})}
+  if(mob){const lim=40;flora=flora.filter(p=>{const r=p.r||(p.t==='tree'?30*p.s:20*p.s);return p.x+r<lim||p.x-r>W-lim||gaps.some(g=>Math.abs(p.y-g)<55)})}
   const ord={far:0,blob:1,tree:2,buriti:3,acai:4,edge:5};flora.sort((a,b)=>ord[a.t]-ord[b.t]);
-  if(mob){buildSvgRiver(X,Y,Wd,NX,NY,N,flora);P=null;flora=[];cv.style.display='none'}else{dropSvgRiver();cv.style.display=''}
+  if(mob){buildSvgRiver(X,Y,Wd,NX,NY,N,flora,gaps);P=null;flora=[];cv.style.display='none'}else{dropSvgRiver();cv.style.display=''}
 };
 let TW=null;
 const edge=(i0,i1,k,add)=>{const L=[],R=[];for(let i=i0;i<=i1;i++){const w=TW[i-i0];const h=w/2*k+add*Math.min(1,w/12);L.push(P.X[i]+P.NX[i]*h,P.Y[i]+P.NY[i]*h);R.push(P.X[i]-P.NX[i]*h,P.Y[i]-P.NY[i]*h)}return[L,R]};
@@ -796,7 +827,7 @@ const canoe=(i,oy,t)=>{
   ctx.fillStyle='#2a1a12';ctx.beginPath();ctx.arc(-2.5,0,3.6,0,Math.PI*2);ctx.fill();
   ctx.restore()};
 const draw=t=>{
-  if(!P){moveCanoe();return}
+  if(!P){moveCanoe(false);return}
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,VH);
   const oy=scrollY,mobv=W<900,head=RM?docH:oy+VH*(mobv?1.15:.8);
   let i0=0;while(i0<P.N-1&&P.Y[i0]<oy-260)i0++;
